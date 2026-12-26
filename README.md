@@ -1,80 +1,103 @@
 [![InferenceLab · Launch the interactive lab](assets/cover.svg)](https://maxcat1208.github.io/InferenceLab/#routing/en)
 
 <p align="center">
-  <strong><a href="https://maxcat1208.github.io/InferenceLab/#routing/en">Open lab&nbsp;↗</a></strong> &nbsp;·&nbsp;
-  <a href="https://maxcat1208.github.io/InferenceLab/">中文实验室</a> &nbsp;·&nbsp;
-  <a href="README.zh-CN.md">中文说明</a> &nbsp;·&nbsp;
-  <a href="https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments">Source</a> &nbsp;·&nbsp;
-  <a href="https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/lab.html">Offline</a> &nbsp;·&nbsp;
-  <a href="LICENSE">License</a>
+  <a href="https://github.com/maxcat1208/InferenceLab/actions/workflows/tests.yml"><img alt="Tests on main" src="https://github.com/maxcat1208/InferenceLab/actions/workflows/tests.yml/badge.svg?branch=main&amp;event=push"></a>
+  <a href="check_all.py"><img alt="Python 3.10+" src="assets/badge-python.svg"></a>
+  <a href="web/test_lab.js"><img alt="Node.js 20+" src="assets/badge-node.svg"></a>
+  <a href="LICENSE"><img alt="Noncommercial license" src="assets/badge-license.svg"></a>
 </p>
+
+<p align="center">
+  <a href="https://maxcat1208.github.io/InferenceLab/#routing/en">Open lab ↗</a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#pick-an-experiment">Experiments</a> &nbsp;·&nbsp;
+  <a href="lab.html">Offline</a> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">中文说明</a>
+</p>
+
+**InferenceLab** is a collection of eight interactive LLM inference experiments. Change the queue length to see where routing flips, or compare how two schedulers divide the first 16 turns. Everything runs locally in your browser, without a GPU, model weights or an API key.
+
+## Quick start
+
+**[Try cache routing](https://maxcat1208.github.io/InferenceLab/#routing/en)** · Node A can reuse 90% of the prompt but has a 120 ms queue. Node B has an empty cache and can start now. Reduce A’s wait to **70 ms** and both finish prefill in **80 ms**.
+
+**Run offline** · Download [lab.html](lab.html) with GitHub’s **Download raw file** button and open it in a browser. The file contains all eight experiments.
+
+**Reproduce from source** · Clone the default branch and run the checks with Python 3.10+ and Node.js 20+. Both use only their standard libraries.
+
+```sh
+git clone https://github.com/maxcat1208/InferenceLab.git
+cd InferenceLab
+python -B check_all.py --all
+```
+
+For Python only, run `python -B check_all.py`. To reproduce the routing example from the repository root, run `python -B experiments/cache-routing/routing.py`.
 
 ## Pick an experiment
 
-**How long would you wait for a cache hit?** Node A can reuse 90% of your prompt after a 120 ms wait. Node B has an empty cache and can start now. When would you switch to A?
-
-**InferenceLab** runs in your browser without a GPU or installation. The examples use synthetic data and cannot predict hardware performance.
+Open a chart to try it, or follow **Guide** to inspect the assumptions and source. The presets use synthetic data. They illustrate trade-offs and cannot predict hardware performance.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 <a href="https://maxcat1208.github.io/InferenceLab/#routing/en"><img src="assets/routing.svg" width="100%" alt="A takes 130 ms, B takes 80 ms."><br>
-<b>01 · Cache routing</b></a><br>
-Set A’s queue to 70 ms for a tie. At 20 ms, how much does A save?
+<b>01 · Cache routing</b></a> · <a href="experiments/cache-routing/README.md">Guide</a><br>
+Cut A’s queue to 20 ms. How much sooner does A finish prefill than B?
 </td>
 <td width="50%" valign="top">
 <a href="https://maxcat1208.github.io/InferenceLab/#speculative/en"><img src="assets/speculative.svg" width="100%" alt="At K = 4 the speedup drops from 1.861× to 0.773×."><br>
-<b>02 · Speculative decoding</b></a><br>
+<b>02 · Speculative decoding</b></a> · <a href="experiments/speculative-decoding/README.md">Guide</a><br>
 Try both 90% acceptance presets at K = 4. Which batch size drops below 1×?
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <a href="https://maxcat1208.github.io/InferenceLab/#benchmark/en"><img src="assets/benchmark.svg" width="100%" alt="Throughput rises 18.8%. P95 time to first token rises from 108 to 203 ms."><br>
-<b>03 · Benchmark analyzer</b></a><br>
+<b>03 · Benchmark analyzer</b></a> · <a href="experiments/benchmark-analyzer/README.md">Guide</a><br>
 At concurrency 4, throughput rises 18.8%. Which run has a higher P95 time to first token?
 </td>
 <td width="50%" valign="top">
 <a href="https://maxcat1208.github.io/InferenceLab/#scheduler/en"><img src="assets/scheduler.svg" width="100%" alt="In 16 turns, queue counts change from 8, 0, 0, 8 to 4, 4, 4, 4."><br>
-<b>04 · Qwen4 dual drafts</b></a><br>
+<b>04 · Qwen4 dual drafts</b></a> · <a href="compare.py">Source</a><br>
 Switch from 16 turns to <b>First four</b>. How many queues does each policy serve?
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <a href="https://maxcat1208.github.io/InferenceLab/#prefix/en"><img src="assets/prefix.svg" width="100%" alt="ABCD, ABCX and XBCD reuse four, three and zero pages."><br>
-<b>05 · Prefix cache</b></a><br>
+<b>05 · Prefix cache</b></a> · <a href="experiments/prefix-cache/README.md">Guide</a><br>
 Try ABCD, ABCX and XBCD. Why can changing one page cost four hits?
 </td>
 <td width="50%" valign="top">
 <a href="https://maxcat1208.github.io/InferenceLab/#topk/en"><img src="assets/topk.svg" width="100%" alt="Two items score 7 and compete for the last slot."><br>
-<b>06 · Top-K ties</b></a><br>
+<b>06 · Top-K ties</b></a> · <a href="experiments/topk-ties/README.md">Guide</a><br>
 Change K from 2 to 3. When do the forward and reverse scans pick different IDs?
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 <a href="https://maxcat1208.github.io/InferenceLab/#paired/en"><img src="assets/paired.svg" width="100%" alt="Both runs score 4 out of 8. Four verdicts change."><br>
-<b>07 · Paired scores</b></a><br>
+<b>07 · Paired scores</b></a> · <a href="experiments/paired-eval/README.md">Guide</a><br>
 Both runs score 4/8. Mark Q3 correct in B to bring the flip rate down from 50% to 37.5%.
 </td>
 <td width="50%" valign="top">
 <a href="https://maxcat1208.github.io/InferenceLab/#replay/en"><img src="assets/replay.svg" width="100%" alt="One request, two emissions and one simulated action."><br>
-<b>08 · Tool replay</b></a><br>
+<b>08 · Tool replay</b></a> · <a href="experiments/tool-replay/README.md">Guide</a><br>
 Compare redelivery with double emission. Which counter tells them apart first?
 </td>
 </tr>
 </table>
 
-**Try your own data.** Compare two [numeric CSV files](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/experiments/benchmark-analyzer/README.md) in the benchmark analyzer. Both stay in your browser.
+## Reading the results
 
-**Run offline.** Download `lab.html` from the [offline file page](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/lab.html) and open it locally. The [full lab and tests](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments) live on `showcase/inference-experiments`. The `main` branch contains the Python study below.
+- **Draft acceptance and speed.** With K = 4 and 90% conditional acceptance, simulated speedup falls from **1.861×** at batch 1 to **0.773×** at batch 32. The example assumes a higher verification cost at larger batches. Each ratio uses ordinary decoding at the same batch size as its baseline.
+- **Throughput and waiting time.** At concurrency 4, sample B produces **18.8%** more tokens per second than A, while its P95 time to first token rises from **108 to 203 ms**. The median stays at 73 ms for both.
+
+To compare your own runs, import two [numeric CSV files](experiments/benchmark-analyzer/README.md) into the analyzer. Remove prompts and identifiers first. Files stay in the current tab. Try [sample A](experiments/benchmark-analyzer/sample-a.csv) and [sample B](experiments/benchmark-analyzer/sample-b.csv) to check the format.
 
 ## Qwen4 dual-draft scheduling
 
-We encountered a scheduling problem while serving **Qwen4-35B-A3B** with two speculative drafters, MTP and DFlash2.
-
-### Why do two queues get no service in the first 16 turns?
+When we served **Qwen4-35B-A3B** with MTP and DFlash2, we wanted to understand how two alternating decisions could leave a ready queue waiting. [Run the simulation](https://maxcat1208.github.io/InferenceLab/#scheduler/en) or inspect the trace below.
 
 Suppose the server switches drafter each turn. It also alternates between reading a prompt (*prefill*) and generating a reply (*decode*). If both decisions follow the same clock, one drafter can always land on prefill and the other on decode.
 
@@ -82,13 +105,12 @@ Suppose the server switches drafter each turn. It also alternates between readin
 
 The text reply is ready from the start but gets **zero turns out of 16**. Giving each drafter its own phase state changes the counts from `8 / 0 / 0 / 8` to `4 / 4 / 4 / 4`. Every queue gets a turn within the first four decisions.
 
-### Reproduce the trace
+<details>
+<summary><strong>Reproduce the trace and read the field notes</strong></summary>
 
 Python 3.10+ · standard library · CPU only
 
 ```sh
-git clone https://github.com/maxcat1208/InferenceLab.git
-cd InferenceLab
 python compare.py
 python demo.py
 python -m unittest -v
@@ -109,8 +131,33 @@ Try `python compare.py --chunks 3`. A shorter observation window changes the cou
 - [Qwen4 serving discussion · vLLM #75108](https://github.com/vllm-project/vllm/issues/75108#issuecomment-8061921765) describes separate phase state, rechecking request readiness and chunking long prompts in a customized runtime. The experiment here isolates one mechanism with a deliberately simple control.
 - [Tool selection · Qwen4 #41](https://github.com/QwenLM/Qwen4/issues/41) documents two synthetic examples where tool selection went wrong before API parsing. The scheduling experiment makes no claim about fixing these errors.
 
-### Compare your own workload
+</details>
 
-[Open an issue](https://github.com/maxcat1208/InferenceLab/issues) with a small synthetic request list, your Python version and the first turn where the policies differ. Please omit real prompts, credentials and service addresses.
+## Repository layout
 
-The example and accompanying materials are available for noncommercial study, research and evaluation under the [usage terms](LICENSE). Commercial use requires prior written permission. For licensing inquiries, [contact the maintainer](https://github.com/maxcat1208/InferenceLab/issues/new?title=Commercial%20licensing%20inquiry) without posting confidential details.
+| Path | Purpose |
+| --- | --- |
+| [experiments/](experiments/) | Seven experiments with bilingual guides, code, tests and sample data where needed. |
+| [demo.py](demo.py) · [compare.py](compare.py) | The eighth experiment, a standalone dual-draft scheduler and its control. |
+| [web/](web/) | Shared UI, experiment controls and JavaScript tests. |
+| [build_lab.py](build_lab.py) | Combines the template, styles and scripts into [lab.html](lab.html) and [docs/index.html](docs/index.html). |
+| [check_all.py](check_all.py) | Checks generated files and runs the test suites. |
+
+All source is on `main`. The [live site](https://maxcat1208.github.io/InferenceLab/) currently publishes from [the showcase branch](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments/docs).
+
+## Roadmap
+
+Ideas for future experiments, open for discussion.
+
+- [ ] Compare routing policies as queue lengths change over a sequence of requests.
+- [ ] Let readers export a synthetic preset and replay it in the offline lab.
+
+## Contributing
+
+[Open an issue](https://github.com/maxcat1208/InferenceLab/issues) with a small synthetic example, the steps to reproduce it, and the expected and observed results. Omit credentials, real prompts and service addresses.
+
+For a pull request against `main`, update both languages and add a test for the behavior. If you change the web UI, run `python -B build_lab.py` and include both generated HTML files. Then run `python -B check_all.py --all`. [GitHub Actions](https://github.com/maxcat1208/InferenceLab/actions/workflows/tests.yml) runs the same checks on pushes and pull requests to `main`.
+
+## License
+
+The experiments and accompanying materials are available for noncommercial study, research and evaluation under the [usage terms](LICENSE). Commercial use requires prior written permission. For licensing inquiries, [contact the maintainer](https://github.com/maxcat1208/InferenceLab/issues/new?title=Commercial%20licensing%20inquiry) without posting confidential details.
