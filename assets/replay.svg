@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="156" viewBox="0 -7 520 156" role="img" aria-labelledby="title desc">
+<title id="title">Tool replay</title>
+<desc id="desc">One synthetic request emits twice. Only one simulated action is counted.</desc>
+<rect x="0" y="0" width="520" height="142" rx="15" fill="#e3f5ea"/>
+<path d="M88 71H134L174 38H235M134 71l40 33h61M287 38h47l40 33h58M287 104h47l40-33" fill="none" stroke="#007965" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M219 28l11 10-11 10m0 46 11 10-11 10m186-53 11 10-11 10" fill="none" stroke="#007965" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="61" cy="71" r="28" fill="#103c39"/>
+<path d="M54 59l18 12-18 12Z" fill="none" stroke="#fcfff9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="260" cy="38" r="28" fill="#ffac75"/>
+<rect x="244" y="27" width="32" height="22" rx="3" fill="#103c39"/>
+<path d="M246 30l14 10 14-10" fill="none" stroke="#ffac75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="260" cy="104" r="28" fill="#ffac75"/>
+<rect x="244" y="93" width="32" height="22" rx="3" fill="#103c39"/>
+<path d="M246 96l14 10 14-10" fill="none" stroke="#ffac75" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="455" cy="71" r="28" fill="#007965"/>
+<path d="M443 71l9 9 16-20" fill="none" stroke="#fcfff9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

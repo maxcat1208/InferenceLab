@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="156" viewBox="0 -7 520 156" role="img" aria-labelledby="title desc">
+<title id="title">Qwen4 dual drafts</title>
+<desc id="desc">Service counts for the first 16 turns. Shared phase serves two queues, independent phases serve all four.</desc>
+<rect x="0" y="0" width="520" height="142" rx="15" fill="#e3f5ea"/>
+<path d="M239 70h42m-12-12 12 12-12 12" fill="none" stroke="#007965" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="31" y="18" width="40" height="72" rx="5" fill="#cbe4d7"/>
+<text x="51" y="122" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#007965" text-anchor="middle">8</text>
+<rect x="31" y="18" width="40" height="72" rx="5" fill="#007965"/>
+<rect x="80" y="18" width="40" height="72" rx="5" fill="#cbe4d7"/>
+<text x="100" y="122" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#ac441e" text-anchor="middle">0</text>
+<rect x="129" y="18" width="40" height="72" rx="5" fill="#cbe4d7"/>
+<text x="149" y="122" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#ac441e" text-anchor="middle">0</text>
+<rect x="178" y="18" width="40" height="72" rx="5" fill="#cbe4d7"/>
+<text x="198" y="122" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#007965" text-anchor="middle">8</text>
+<rect x="178" y="18" width="40" height="72" rx="5" fill="#007965"/>
+<rect x="299" y="18" width="40" height="72" rx="5" fill="#cbe4d7"/>
+<text x="319" y="122" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#007965" text-anchor="middle">4</text>
+<rect x="299" y="54" width="40" height="36" rx="5" fill="#007965"/>
+<rect x="348" y="18" width="40" height="72" rx="5" fill="#cbe4d7"/>
+<text x="368" y="122" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#007965" text-anchor="middle">4</text>
+<rect x="348" y="54" width="40" height="36" rx="5" fill="#007965"/>
+<rect x="397" y="18" width="40" height="72" rx="5" fill="#cbe4d7"/>
+<text x="417" y="122" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#007965" text-anchor="middle">4</text>
+<rect x="397" y="54" width="40" height="36" rx="5" fill="#007965"/>
+<rect x="446" y="18" width="40" height="72" rx="5" fill="#cbe4d7"/>
+<text x="466" y="122" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#007965" text-anchor="middle">4</text>
+<rect x="446" y="54" width="40" height="36" rx="5" fill="#007965"/>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="376" viewBox="0 0 1200 376" role="img" aria-labelledby="title desc">
+<title id="title">InferenceLab</title>
+<desc id="desc">在浏览器里动手做 8 个大模型推理实验</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="0.6">
+    <stop stop-color="#082b2d"/><stop offset=".6" stop-color="#104541"/><stop offset="1" stop-color="#062a2d"/>
+  </linearGradient>
+  <linearGradient id="jade" x2="1" y2="1">
+    <stop stop-color="#8ce7bb"/><stop offset=".52" stop-color="#36ad90"/><stop offset="1" stop-color="#0e746b"/>
+  </linearGradient>
+  <linearGradient id="glass" x2="1" y2=".25">
+    <stop stop-color="#48c5a3"/><stop offset="1" stop-color="#075d59"/>
+  </linearGradient>
+  <linearGradient id="fade"><stop offset=".35" stop-color="white" stop-opacity="0"/><stop offset=".6" stop-color="white"/></linearGradient>
+  <mask id="edge"><rect width="1200" height="376" fill="url(#fade)"/></mask>
+  <pattern id="grid" width="80" height="40" patternUnits="userSpaceOnUse">
+    <path d="M0 0L80 40M0 40L80 0" fill="none" stroke="#83dbb5" stroke-opacity=".13"/>
+    <circle cx="40" cy="20" r="1.7" fill="#8be5c5" fill-opacity=".45"/>
+  </pattern>
+  <clipPath id="corners"><rect width="1200" height="376" rx="26"/></clipPath>
+</defs>
+<g clip-path="url(#corners)">
+<rect width="1200" height="376" fill="url(#bg)"/>
+<rect width="1200" height="376" fill="url(#grid)" mask="url(#edge)"/>
+<g fill="none" stroke-width="2.8" stroke-linejoin="round">
+  <path stroke="#53b299" d="M594 337l94-47v-38l100-50M629 352l84-42v-35l100-50M806 0l-90 45v39l67 34M1104-12L987 47v46M999 136l140-70v-31l73-37M1019 156l213-106M976 234l180 90v42l66 33"/>
+  <path stroke="#b5f095" d="M622 131l70 35v40l77 39M855 301v34l-85 43M950 94l105-52V-6M1003 205l102 51 60-30 57 28"/>
+  <path stroke="#ffa87c" d="M645 62l120 60M1008 247l97 49v41l82 41M1012 170l118-59 100 50"/>
+  <path stroke="#4ca08b" stroke-dasharray="5 6" d="M569 245l88-44V78L831-9M976 286l74 37v55M1082 168l143 71"/>
+</g>
+<g stroke="#093b38" stroke-width="4">
+  <g fill="#c2fa9e"><circle cx="622" cy="131" r="8"/><circle cx="692" cy="206" r="8"/><circle cx="1105" cy="256" r="8"/><circle cx="1055" cy="42" r="8"/></g>
+  <g fill="#ffa87c"><circle cx="645" cy="62" r="8"/><circle cx="1105" cy="337" r="8"/><circle cx="1130" cy="111" r="8"/></g>
+  <g fill="#72cdaf"><circle cx="594" cy="337" r="7"/><circle cx="713" cy="310" r="7"/><circle cx="1156" cy="324" r="7"/><circle cx="716" cy="45" r="7"/></g>
+</g>
+<path d="M692 249L895 147 1098 249 895 351Z" stroke="#8be5c5" stroke-opacity=".4" stroke-dasharray="6 5" stroke-width="2" fill="#021f23" fill-opacity=".51"/>
+<g transform="translate(895 234)">
+<path d="M-168 0L0 84 168 0v23L0 107 -168 23Z" fill="#14534f"/>
+<path d="M168 0L0 84v23L168 23Z" fill="#05272c"/>
+<path d="M-168 0L0 -84 168 0 0 84Z" fill="#15766e" stroke="#52b699" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<path d="M918 230.5v8" stroke="#68cdaf" stroke-width="6"/>
+<path d="M932 223.5v8" stroke="#68cdaf" stroke-width="6"/>
+<path d="M946 216.5v8" stroke="#68cdaf" stroke-width="6"/>
+<path d="M960 209.5v8" stroke="#68cdaf" stroke-width="6"/>
+<path d="M974 202.5v8" stroke="#68cdaf" stroke-width="6"/>
+<path d="M744 253.5l54 27m10 5 14 7" stroke="#b0f7cc" stroke-opacity=".65" stroke-width="4"/>
+<g transform="translate(895 181)">
+<path d="M-168 0L0 84 168 0v23L0 107 -168 23Z" fill="#177165"/>
+<path d="M168 0L0 84v23L168 23Z" fill="#083f40"/>
+<path d="M-168 0L0 -84 168 0 0 84Z" fill="url(#glass)" stroke="#93edc8" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<path d="M918 177.5v8" stroke="#ffb384" stroke-width="6"/>
+<path d="M932 170.5v8" stroke="#ffb384" stroke-width="6"/>
+<path d="M946 163.5v8" stroke="#ffb384" stroke-width="6"/>
+<path d="M960 156.5v8" stroke="#ffb384" stroke-width="6"/>
+<path d="M974 149.5v8" stroke="#ffb384" stroke-width="6"/>
+<path d="M744 200.5l54 27m10 5 14 7" stroke="#b0f7cc" stroke-opacity=".65" stroke-width="4"/>
+<g transform="translate(895 128)">
+<path d="M-168 0L0 84 168 0v23L0 107 -168 23Z" fill="#26927b"/>
+<path d="M168 0L0 84v23L168 23Z" fill="#0a5954"/>
+<path d="M-168 0L0 -84 168 0 0 84Z" fill="url(#jade)" stroke="#adf8d1" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<path d="M918 124.5v8" stroke="#b5f095" stroke-width="6"/>
+<path d="M932 117.5v8" stroke="#b5f095" stroke-width="6"/>
+<path d="M946 110.5v8" stroke="#b5f095" stroke-width="6"/>
+<path d="M960 103.5v8" stroke="#b5f095" stroke-width="6"/>
+<path d="M974 96.5v8" stroke="#b5f095" stroke-width="6"/>
+<path d="M744 147.5l54 27m10 5 14 7" stroke="#b0f7cc" stroke-opacity=".65" stroke-width="4"/>
+<g fill="none" stroke="#d4ffe3" stroke-width="1.5" stroke-opacity=".65">
+  <path d="M755 128l140-70 140 70-140 70Z"/>
+  <path d="M790 110.5l140 70m-105-87.5 140 70m-105-87.5 140 70M790 145.5l140-70m-105 87.5 140-70m-105 87.5 140-70" opacity=".46"/>
+</g>
+<path d="M814 128l81-40.5 81 40.5-81 40.5Z" fill="#11665a" stroke="#bdfcce" stroke-width="2"/>
+<g transform="translate(895 93)">
+<path d="M-59 0L0 29.5 59 0v34L0 63.5 -59 34Z" fill="#ffa56a"/>
+<path d="M59 0L0 29.5v34L59 34Z" fill="#ef7752"/>
+<path d="M-59 0L0 -29.5 59 0 0 29.5Z" fill="#ffdc95" stroke="#ffebbe" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<path d="M870 93l25-12.5 25 12.5-25 12.5Z" fill="#fff4cc"/>
+<g fill="#ffe4ae"><path d="M1105 174l17-8.5 17 8.5-17 8.5Z"/><path d="M687 127l11-5.5 11 5.5-11 5.5Z"/></g>
+<path d="M606 263l23-11.5 23 11.5-23 11.5Z" fill="#bcf597"/>
+</g>
+<text x="58" y="149" font-size="90" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#f8fff5" letter-spacing="-4">Inference<tspan fill="#b5f095">Lab</tspan></text>
+<text x="62" y="206" font-size="29" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="400" fill="#d4eee4" >在浏览器里动手做 8 个大模型推理实验</text>
+<rect x="62" y="250" width="240" height="65" rx="32.5" fill="#b5f095"/>
+<text x="94" y="292" font-size="26" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" >打开实验室</text>
+<path d="M250 291l17-17m-17 0h17v17" stroke="#103c39" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

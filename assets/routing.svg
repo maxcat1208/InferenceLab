@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="156" viewBox="0 -7 520 156" role="img" aria-labelledby="title desc">
+<title id="title">Cache routing</title>
+<desc id="desc">Queue plus prefill. A takes 120 + 10 ms, B takes 0 + 80 ms.</desc>
+<rect x="0" y="0" width="520" height="142" rx="15" fill="#e3f5ea"/>
+<text x="40" y="55" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" text-anchor="middle">A</text>
+<rect x="71" y="29" width="312" height="34" rx="6" fill="#cbe4d7"/>
+<rect x="71" y="29" width="312.0" height="34" rx="6" fill="#007965"/>
+<text x="396" y="55" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" >130 ms</text>
+<text x="40" y="107" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" text-anchor="middle">B</text>
+<rect x="71" y="81" width="312" height="34" rx="6" fill="#cbe4d7"/>
+<rect x="71" y="81" width="192.0" height="34" rx="6" fill="#007965"/>
+<text x="396" y="107" font-size="28" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" >80 ms</text>
+<rect x="71" y="29" width="288" height="34" rx="6" fill="#ffac75"/>
+<rect x="354" y="29" width="5" height="34" rx="0" fill="#ffac75"/>
+<path d="M263 21v102" fill="none" stroke="#103c39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

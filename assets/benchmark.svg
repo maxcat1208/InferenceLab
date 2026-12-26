@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="156" viewBox="0 -7 520 156" role="img" aria-labelledby="title desc">
+<title id="title">Benchmark analyzer</title>
+<desc id="desc">Synthetic runs at concurrency 4. Output throughput increases and P95 time to first token rises.</desc>
+<rect x="0" y="0" width="520" height="142" rx="15" fill="#fff0db"/>
+<text x="120" y="48" font-size="24" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#49726d" text-anchor="middle">tok/s</text>
+<text x="120" y="102" font-size="46" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#007965" text-anchor="middle">+18.8%</text>
+<path d="M231 27v88" fill="none" stroke="#dfcdb5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="372" y="48" font-size="23" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#49726d" text-anchor="middle">TTFT P95 (ms)</text>
+<text x="301" y="101" font-size="38" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" text-anchor="middle">108</text>
+<path d="M350 87h42m-12-12 12 12-12 12" fill="none" stroke="#007965" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="442" y="101" font-size="38" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#ac441e" text-anchor="middle">203</text>
+</svg>

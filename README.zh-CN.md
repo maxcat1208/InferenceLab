@@ -1,33 +1,77 @@
-# InferenceLab
+[![InferenceLab · 打开在线实验室](assets/cover-zh.svg)](https://maxcat1208.github.io/InferenceLab/#routing/zh)
 
-**[打开在线实验室 →](https://maxcat1208.github.io/InferenceLab/)** · [English](README.md) · [使用条款](LICENSE)
-
-八个大模型推理实验，打开浏览器就能试，无需安装软件或准备 GPU。
-
-**为了命中缓存，值得排多久的队？** 节点 A 能复用 90% 的输入，但要排队 120 毫秒。节点 B 没有缓存，却能马上开始。试着调短 A 的等待时间，找到选择反转的那一刻。
+<p align="center">
+  <strong><a href="https://maxcat1208.github.io/InferenceLab/">进入实验室&nbsp;↗</a></strong> &nbsp;·&nbsp;
+  <a href="README.md">English</a> &nbsp;·&nbsp;
+  <a href="https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/README.zh-CN.md">实验源码</a> &nbsp;·&nbsp;
+  <a href="https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/lab.html">离线版</a> &nbsp;·&nbsp;
+  <a href="LICENSE">使用条款</a>
+</p>
 
 ## 选一个实验
 
-| 点击体验 | 动手试试 |
-| --- | --- |
-| [缓存路由](https://maxcat1208.github.io/InferenceLab/#routing/zh) | 把 A 的等待时间调到 70 毫秒，两边持平。再调到 20 毫秒，看看 A 能省多少时间。 |
-| [投机解码](https://maxcat1208.github.io/InferenceLab/#speculative/zh) | 切换两个接受概率为 90% 的预设。在哪个批量下，验证开销会抵消收益？ |
-| [压测分析](https://maxcat1208.github.io/InferenceLab/#benchmark/zh) | 看并发 4 的分布图。吞吐提高了 18.8%，首字耗时 P95 却从 108 毫秒升到了 203 毫秒。 |
-| [Qwen4 双草稿调度](https://maxcat1208.github.io/InferenceLab/#scheduler/zh) | 点击“前四轮”，数一数两种策略各服务了几个队列。 |
-| [前缀缓存](https://maxcat1208.github.io/InferenceLab/#prefix/zh) | 依次试 `ABCD`、`ABCX`、`XBCD`。为什么只改一页，就可能少命中四页？ |
-| [Top-K 同分](https://maxcat1208.github.io/InferenceLab/#topk/zh) | 把 K 从 2 调到 3。反转遍历顺序，还会改变入选成员吗？ |
-| [配对评测](https://maxcat1208.github.io/InferenceLab/#paired/zh) | 两轮都是 8 道题答对 4 道。把 B 轮第 3 题改成答对，逐题翻转率会从 50% 降到 37.5%。 |
-| [工具调用重放](https://maxcat1208.github.io/InferenceLab/#replay/zh) | 切换“传输重放”和“解析重复”，看哪一步的计数最先出现差异。 |
+**为了复用 90% 的输入，值得排多久的队？** 节点 A 有缓存，但要排队 120 毫秒。节点 B 没有缓存，却能马上开始。把 A 的排队时间缩短到多少，两边就一样快？
 
-预设使用合成数据，模拟结果不能直接预测硬件性能。压测分析器也支持导入两份数值 CSV 做对照，文件只在当前浏览器内处理。
+**InferenceLab** 在浏览器里运行，无需安装软件或准备 GPU。合成示例无法预测硬件性能。
 
-**[完整实验源码与测试](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/README.zh-CN.md)** · [离线 HTML](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/lab.html) · [CSV 格式与示例](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/experiments/benchmark-analyzer/README.zh-CN.md)
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#routing/zh"><img src="assets/routing.svg" width="100%" alt="A 用时 130 毫秒，B 用时 80 毫秒。"><br>
+<b>01 · 缓存路由</b></a><br>
+把 A 的排队时间调到 70 毫秒，两边持平。再调到 20 毫秒，A 能省多久？
+</td>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#speculative/zh"><img src="assets/speculative.svg" width="100%" alt="K 为 4 时，模拟倍率从 1.861× 降到 0.773×。"><br>
+<b>02 · 投机解码</b></a><br>
+切换两个接受率为 90% 的预设。K 同为 4，为什么批量为 32 时反而变慢？
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#benchmark/zh"><img src="assets/benchmark.svg" width="100%" alt="吞吐提高 18.8%，首字耗时 P95 从 108 毫秒升到 203 毫秒。"><br>
+<b>03 · 压测分析</b></a><br>
+并发为 4 时，吞吐提高了 18.8%。对照分布图，哪组的首字耗时 P95 更高？
+</td>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#scheduler/zh"><img src="assets/scheduler.svg" width="100%" alt="16 轮内，四个队列的服务次数从 8、0、0、8 变成 4、4、4、4。"><br>
+<b>04 · Qwen4 双草稿调度</b></a><br>
+图中是前 16 轮的结果。点击“前四轮”，数数两种策略各服务了几个队列。
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#prefix/zh"><img src="assets/prefix.svg" width="100%" alt="ABCD、ABCX 和 XBCD 分别复用 4、3、0 页。"><br>
+<b>05 · 前缀缓存</b></a><br>
+从 ABCD 开始，先试 ABCX，再试 XBCD。为什么只改第一页就会丢掉全部命中？
+</td>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#topk/zh"><img src="assets/topk.svg" width="100%" alt="两个候选同为 7 分，争夺最后一个席位。"><br>
+<b>06 · Top-K 同分</b></a><br>
+把 K 从 2 调到 3，对照正序和逆序两行。什么时候入选成员不同？
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#paired/zh"><img src="assets/paired.svg" width="100%" alt="两轮各答对 4 道题，有 4 道题的正误发生了变化。"><br>
+<b>07 · 配对评测</b></a><br>
+两轮都答对了 4 道题。把 B 轮第 3 题改成答对，翻转率会从 50% 降到 37.5%。
+</td>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#replay/zh"><img src="assets/replay.svg" width="100%" alt="同一请求发出两次调用，计为一次模拟动作。"><br>
+<b>08 · 工具调用重放</b></a><br>
+切换“传输重放”和“解析重复”。哪个计数最先出现差异？
+</td>
+</tr>
+</table>
 
-完整实验室在 [`showcase/inference-experiments` 分支](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments)，下载其中的 `lab.html` 即可离线使用。默认分支 `main` 保留下方的 Qwen4 调度示例。
+**比较自己的压测结果。** 在压测分析器里导入两份[数值 CSV](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/experiments/benchmark-analyzer/README.zh-CN.md)，文件只在当前浏览器内处理。
+
+**离线运行。** 从[离线版下载页](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/lab.html)下载 `lab.html`，用浏览器打开即可。完整实验室在 [`showcase/inference-experiments` 分支](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments)，默认分支 `main` 保留下方的 Python 调度示例。
 
 ## Qwen4 双草稿调度
 
-一篇 5,000 token 的文档正在进入模型，另一个用户已经在等下一段回答。这时还有一个写代码的请求。怎么安排三个请求，才能让长文档和短回答都往前走？
+草稿器每轮交替，预填充和解码也每轮交替。为什么有两个队列在前 16 轮里一次都没被选中？
 
 这个小实验用 Python 标准库演示一种调度思路。它使用合成请求，不需要 GPU、权重、密钥或外部服务。适合讨论调度顺序，无法测量吞吐、延迟、草稿接受率或模型准确率。
 
@@ -45,13 +89,13 @@ python -B compare.py
 
 ![前 16 次调度，共享状态时四种请求依次轮到 8、0、0、8 次，各自记录后均为 4 次。](timeline.svg)
 
-共用状态时，第一个草稿器总在偶数轮预填充，第二个总在奇数轮解码。两个队列在这段时间里一直有工作，却从未被选中。让每个草稿器记住自己的下一阶段，前四轮就能覆盖全部队列。两种方案最终完成的总工作量相同，差别在于谁先等到了服务。
+前 16 轮里，四个队列的服务次数从 `8 / 0 / 0 / 8` 变为 `4 / 4 / 4 / 4`。共用状态时，第一个草稿器总在偶数轮预填充，第二个总在奇数轮解码。两个队列在这段时间里一直有工作，却从未被选中。让每个草稿器记住自己的下一阶段，前四轮就能覆盖全部队列。两种方案最终完成的总工作量相同，差别在于谁先等到了服务。
 
 换成 `python compare.py --chunks 3` 看看观察窗口缩短以后会发生什么。轮次与墙钟时间无固定比例，演示无法给出实际 GPU 提速幅度。
 
 ### 实验二 · 长文档、生成中的短回答和延迟就绪的工具请求
 
-Python 3.10+
+一篇 5,000 token 的文档正在进入模型，另一个用户已经在等下一段回答。这时还有一个写代码的请求。怎么安排三个请求，才能让长文档和短回答都往前走？
 
 ```sh
 python -B demo.py

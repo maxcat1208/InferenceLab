@@ -1,41 +1,86 @@
-# InferenceLab
+[![InferenceLab · Launch the interactive lab](assets/cover.svg)](https://maxcat1208.github.io/InferenceLab/#routing/en)
 
-**[Open the interactive lab →](https://maxcat1208.github.io/InferenceLab/#routing/en)** · **[打开中文实验室 →](https://maxcat1208.github.io/InferenceLab/)** · [简体中文说明](README.zh-CN.md) · [Usage terms](LICENSE)
-
-Explore eight LLM inference experiments in your browser. No setup or GPU required.
-
-**Would you wait for a cache hit?** Node A can reuse 90% of a prompt but has a 120 ms queue. Node B is idle with an empty cache. Try reducing A’s wait until the decision flips.
+<p align="center">
+  <strong><a href="https://maxcat1208.github.io/InferenceLab/#routing/en">Open lab&nbsp;↗</a></strong> &nbsp;·&nbsp;
+  <a href="https://maxcat1208.github.io/InferenceLab/">中文实验室</a> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">中文说明</a> &nbsp;·&nbsp;
+  <a href="https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments">Source</a> &nbsp;·&nbsp;
+  <a href="https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/lab.html">Offline</a> &nbsp;·&nbsp;
+  <a href="LICENSE">License</a>
+</p>
 
 ## Pick an experiment
 
-| Open in browser | Try this |
-| --- | --- |
-| [Cache routing](https://maxcat1208.github.io/InferenceLab/#routing/en) | Reduce A’s wait to 70 ms for a tie, then try 20 ms to see A win. |
-| [Speculative decoding](https://maxcat1208.github.io/InferenceLab/#speculative/en) | Compare the two 90% presets. Which batch size makes verification too expensive? |
-| [Benchmark analyzer](https://maxcat1208.github.io/InferenceLab/#benchmark/en) | At concurrency 4, throughput rises 18.8% while P95 time to first token rises from 108 to 203 ms. Inspect the distribution. |
-| [Qwen4 dual drafts](https://maxcat1208.github.io/InferenceLab/#scheduler/en) | Select **First four**. Count how many queues each policy serves. |
-| [Prefix cache](https://maxcat1208.github.io/InferenceLab/#prefix/en) | Try `ABCD`, `ABCX` and `XBCD`. Why can changing one page cost four hits? |
-| [Top-K ties](https://maxcat1208.github.io/InferenceLab/#topk/en) | Change K from 2 to 3. Does reversing traversal still change which items qualify? |
-| [Paired scores](https://maxcat1208.github.io/InferenceLab/#paired/en) | Both runs score 4/8. Mark Q3 correct in B and watch the flip rate fall from 50% to 37.5%. |
-| [Tool replay](https://maxcat1208.github.io/InferenceLab/#replay/en) | Compare redelivery and double emission. Which counter first reveals the difference? |
+**How long would you wait for a cache hit?** Node A can reuse 90% of your prompt after a 120 ms wait. Node B has an empty cache and can start now. When would you switch to A?
 
-The presets use synthetic data. Simulations illustrate trade-offs and cannot predict hardware performance. The benchmark analyzer can also compare two numeric CSV files locally in your browser.
+**InferenceLab** runs in your browser without a GPU or installation. The examples use synthetic data and cannot predict hardware performance.
 
-**[All experiments and tests](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments)** · [Offline HTML](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/lab.html) · [CSV format and samples](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/experiments/benchmark-analyzer/README.md)
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#routing/en"><img src="assets/routing.svg" width="100%" alt="A takes 130 ms, B takes 80 ms."><br>
+<b>01 · Cache routing</b></a><br>
+Set A’s queue to 70 ms for a tie. At 20 ms, how much does A save?
+</td>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#speculative/en"><img src="assets/speculative.svg" width="100%" alt="At K = 4 the speedup drops from 1.861× to 0.773×."><br>
+<b>02 · Speculative decoding</b></a><br>
+Try both 90% acceptance presets at K = 4. Which batch size drops below 1×?
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#benchmark/en"><img src="assets/benchmark.svg" width="100%" alt="Throughput rises 18.8%. P95 time to first token rises from 108 to 203 ms."><br>
+<b>03 · Benchmark analyzer</b></a><br>
+At concurrency 4, throughput rises 18.8%. Which run has a higher P95 time to first token?
+</td>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#scheduler/en"><img src="assets/scheduler.svg" width="100%" alt="In 16 turns, queue counts change from 8, 0, 0, 8 to 4, 4, 4, 4."><br>
+<b>04 · Qwen4 dual drafts</b></a><br>
+Switch from 16 turns to <b>First four</b>. How many queues does each policy serve?
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#prefix/en"><img src="assets/prefix.svg" width="100%" alt="ABCD, ABCX and XBCD reuse four, three and zero pages."><br>
+<b>05 · Prefix cache</b></a><br>
+Try ABCD, ABCX and XBCD. Why can changing one page cost four hits?
+</td>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#topk/en"><img src="assets/topk.svg" width="100%" alt="Two items score 7 and compete for the last slot."><br>
+<b>06 · Top-K ties</b></a><br>
+Change K from 2 to 3. When do the forward and reverse scans pick different IDs?
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#paired/en"><img src="assets/paired.svg" width="100%" alt="Both runs score 4 out of 8. Four verdicts change."><br>
+<b>07 · Paired scores</b></a><br>
+Both runs score 4/8. Mark Q3 correct in B to bring the flip rate down from 50% to 37.5%.
+</td>
+<td width="50%" valign="top">
+<a href="https://maxcat1208.github.io/InferenceLab/#replay/en"><img src="assets/replay.svg" width="100%" alt="One request, two emissions and one simulated action."><br>
+<b>08 · Tool replay</b></a><br>
+Compare redelivery with double emission. Which counter tells them apart first?
+</td>
+</tr>
+</table>
 
-The full lab lives on `showcase/inference-experiments`. Download `lab.html` from that branch to run it offline. The default `main` branch contains the scheduling study below.
+**Try your own data.** Compare two [numeric CSV files](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/experiments/benchmark-analyzer/README.md) in the benchmark analyzer. Both stay in your browser.
+
+**Run offline.** Download `lab.html` from the [offline file page](https://github.com/maxcat1208/InferenceLab/blob/showcase/inference-experiments/lab.html) and open it locally. The [full lab and tests](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments) live on `showcase/inference-experiments`. The `main` branch contains the Python study below.
 
 ## Qwen4 dual-draft scheduling
 
 We encountered a scheduling problem while serving **Qwen4-35B-A3B** with two speculative drafters, MTP and DFlash2.
 
-### How can two alternating queues leave a request waiting?
+### Why do two queues get no service in the first 16 turns?
 
 Suppose the server switches drafter each turn. It also alternates between reading a prompt (*prefill*) and generating a reply (*decode*). If both decisions follow the same clock, one drafter can always land on prefill and the other on decode.
 
 ![A 16-turn synthetic trace. Sharing phase state serves the four queues 8, 0, 0, 8 times. Separate phase state serves each queue four times.](timeline.svg)
 
-In this example, the text reply gets **zero turns out of 16** even though it is ready from the start. Let each drafter remember its own next phase and all four queues get a turn within the first four decisions.
+The text reply is ready from the start but gets **zero turns out of 16**. Giving each drafter its own phase state changes the counts from `8 / 0 / 0 / 8` to `4 / 4 / 4 / 4`. Every queue gets a turn within the first four decisions.
 
 ### Reproduce the trace
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="156" viewBox="0 -7 520 156" role="img" aria-labelledby="title desc">
+<title id="title">Top-K ties</title>
+<desc id="desc">Scores 9, 7, 7 and 2. The second slot has two candidates.</desc>
+<rect x="0" y="0" width="520" height="142" rx="15" fill="#fff0db"/>
+<text x="96" y="60" font-size="31" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" text-anchor="middle">K = 2</text>
+<path d="M63 86h66m-12-12 12 12-12 12" fill="none" stroke="#007965" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="164" y="23" width="68" height="96" rx="10" fill="#007965"/>
+<text x="198" y="85" font-size="42" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#fcfff9" text-anchor="middle">9</text>
+<rect x="248" y="23" width="68" height="96" rx="10" fill="#ffac75"/>
+<text x="282" y="85" font-size="42" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" text-anchor="middle">7</text>
+<rect x="332" y="23" width="68" height="96" rx="10" fill="#ffac75"/>
+<text x="366" y="85" font-size="42" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" text-anchor="middle">7</text>
+<rect x="416" y="23" width="68" height="96" rx="10" fill="#edddc6"/>
+<text x="450" y="85" font-size="42" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#103c39" text-anchor="middle">2</text>
+</svg>

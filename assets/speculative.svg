@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="156" viewBox="0 -7 520 156" role="img" aria-labelledby="title desc">
+<title id="title">Speculative decoding</title>
+<desc id="desc">Synthetic speedup over ordinary decoding at each batch size. K = 4, 90% acceptance.</desc>
+<rect x="0" y="0" width="520" height="142" rx="15" fill="#fff0db"/>
+<text x="127" y="46" font-size="23" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#49726d" text-anchor="middle">B = 1</text>
+<text x="127" y="105" font-size="53" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#007965" text-anchor="middle">1.861×</text>
+<text x="393" y="46" font-size="23" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#49726d" text-anchor="middle">B = 32</text>
+<text x="393" y="105" font-size="53" font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" fill="#ac441e" text-anchor="middle">0.773×</text>
+<path d="M239 73h42m-12-12 12 12-12 12" fill="none" stroke="#007965" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
