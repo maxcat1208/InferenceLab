@@ -2,34 +2,49 @@
 
 [English](README.md) · **简体中文** · [使用范围](LICENSE)
 
-## 四个可以动手改的推理实验
+**[打开在线实验室](https://maxcat1208.github.io/InferenceLab/) · [下载离线页](lab.html)**
 
-两轮评测都答对了 4 道题，逐题对照却发现 **8 道题里有 4 道的得分变了**。从这个例子开始，换一个条件，看看差异究竟出现在哪一步。
+缓存命中 90% 的节点要排队 120 毫秒，空闲节点却要从头处理输入。把请求交给谁？从缓存路由开始，试着只改排队时间，找到选择反转的那一刻。
 
-**[打开交互实验文件](lab.html)**，点击 GitHub 文件页的下载按钮，保存后用浏览器打开。中英文界面均可离线使用。四个实验全部使用合成数据。
+### 八个交互实验
 
-| 实验 | 动手试试 | 观察结果 |
+| 在线体验 | 动手试试 | 示例结果与源码 |
 | --- | --- | --- |
-| [配对评测](experiments/paired-eval/README.zh-CN.md) | 把 B 轮第 3 题改成答对 | 初始翻转率为 50%，改完降至 37.5%。 |
-| [Top-K 同分](experiments/topk-ties/README.zh-CN.md) | 把 K 从 2 调到 3 | K 为 2 时，正反遍历选中项的关联值之和分别为 3 和 9。K 为 3 时，成员相同，顺序仍有差别。 |
-| [前缀缓存](experiments/prefix-cache/README.zh-CN.md) | 用 `ABCD` 预热，再分别试 `ABCD`、`ABCX`、`XBCD` | 四页容量下，依次能复用 4、3、0 页。 |
-| [工具调用重放](experiments/tool-replay/README.zh-CN.md) | 切换传输重放与解析重复 | 两者都发出两次结果、只计一次模拟动作。比较送达次数，就能看出差异从哪一层开始。 |
+| [缓存路由](https://maxcat1208.github.io/InferenceLab/#routing) | 把 A 的等待从 120 ms 调至 70 ms，再降到 20 ms | [B 领先 50 ms → 持平 → A 领先 50 ms](experiments/cache-routing/README.zh-CN.md) |
+| [投机解码](https://maxcat1208.github.io/InferenceLab/#speculative) | 比较两个接受概率为 90% 的预设 | [K=4 的模拟倍率从 1.861× 降到 0.773×](experiments/speculative-decoding/README.zh-CN.md) |
+| [压测分析](https://maxcat1208.github.io/InferenceLab/#benchmark) | 对照并发 4 的两组数据 | [吞吐提高 18.8%，首字耗时 P95 却从 108 ms 增至 203 ms](experiments/benchmark-analyzer/README.zh-CN.md) |
+| [双草稿调度](https://maxcat1208.github.io/InferenceLab/#scheduler) | 只看前四轮调度 | [共享阶段时覆盖两个队列，独立切换时覆盖四个](compare.py) |
+| [前缀缓存](https://maxcat1208.github.io/InferenceLab/#prefix) | 用 `ABCD` 预热，改最后一页或第一页 | [完整命中、改尾页、改首页分别复用 4、3、0 页](experiments/prefix-cache/README.zh-CN.md) |
+| [Top-K 同分](https://maxcat1208.github.io/InferenceLab/#topk) | 把 K 从 2 调到 3 | [正反遍历从成员不同变为仅顺序不同](experiments/topk-ties/README.zh-CN.md) |
+| [配对评测](https://maxcat1208.github.io/InferenceLab/#paired) | 把 B 轮第 3 题改成答对 | [逐题翻转率从 50% 降至 37.5%](experiments/paired-eval/README.zh-CN.md) |
+| [工具调用](https://maxcat1208.github.io/InferenceLab/#replay) | 切换传输重放与解析重复 | [两者都只计一次模拟动作，可从送达次数区分](experiments/tool-replay/README.zh-CN.md) |
 
-### 运行所有实验
+所有预设均为合成数据。投机解码的倍率与同批量常规解码比较，成本曲线为演示假设。实验不运行真实模型或外部工具，无法据此推断硬件性能。
 
-用 Python 3.10 或更高版本在仓库根目录执行。只依赖标准库。[统一测试入口](check_all.py) 同时检查四个实验和下方原有的双草稿调度。
+### 用自己的压测结果做对照
+
+打开压测分析，在“CSV 格式与示例下载”里获取模板。每行只放成功请求的并发、起始时间、首字耗时、总耗时、输入和输出词元数。每份限 2 MiB、30,000 行、16 个并发档。数据只在当前页面计算，恢复示例即可清除导入结果。切换实验的链接只记录实验和语言。
+
+若要全程离线使用，打开仓库的 [lab.html](lab.html)，在文件页下载后用浏览器打开。导入之前先移除请求原文和标识信息。
+
+### 复现与测试
+
+Python 3.10 及以上版本可运行模拟器、单元测试与页面一致性检查。追加 `--all` 会使用 Node.js 20 及以上版本测试浏览器计算逻辑，无需安装第三方依赖。
 
 ```sh
 git clone --single-branch --branch showcase/inference-experiments https://github.com/maxcat1208/InferenceLab.git
 cd InferenceLab
 python -B check_all.py
+python -B check_all.py --all
+python -B experiments/cache-routing/routing.py
+python -B experiments/speculative-decoding/speculative.py
 python -B experiments/paired-eval/paired.py --ids
 python -B experiments/topk-ties/topk.py
 python -B experiments/prefix-cache/prefix_cache.py
 python -B experiments/tool-replay/tool_replay.py --case transport --trace
 ```
 
-示例仅演示决策与计数逻辑，不运行真实模型或工具，不衡量硬件性能。仅供非商业学习、研究与评估，商业使用须事先取得书面许可，详见[使用条款](LICENSE)。
+页面由 [web 模板](web/lab.template.html) 和实验目录内的 JS、CSS 生成。修改源码后运行 `python -B build_lab.py`，将生成的 [离线页](lab.html) 和 [站点入口](docs/index.html) 一并提交。公开内容仅供非商业学习、研究与评估，商业使用须事先取得书面许可，详见[使用条款](LICENSE)。
 
 ## Qwen4 双草稿调度
 

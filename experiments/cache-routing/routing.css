@@ -1,0 +1,43 @@
+.rt-lab {
+  display:grid; grid-column:1/-1; grid-template-columns:minmax(0,1.52fr) minmax(320px,1fr);
+  gap:clamp(14px,2vw,28px); font-variant-numeric:tabular-nums;
+}
+.rt-presets,.rt-key,.rt-heading,.rt-node>div { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px }
+.rt-lab .rt-presets { gap:7px; margin-bottom:16px }
+.rt-lab .rt-presets button { white-space:normal; min-height:36px }
+.rt-presets button[aria-pressed=true] { border-color:#6ca695; background:#e0f3e7; color:var(--teal) }
+.rt-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px }
+.rt-controls { border:1px solid var(--line); background:#f7f9f6; border-radius:12px; padding:13px 17px 9px }
+.rt-controls h3 { font-size:16px; margin:0 0 5px }
+.rt-controls label { display:flex; justify-content:space-between; flex-wrap:wrap; gap:0 8px; font-size:13px; padding-top:7px }
+.rt-controls label b { color:#056b5c }
+.rt-controls input { width:100%; margin:0; height:26px; cursor:pointer; accent-color:#087265 }
+.rt-controls input:focus-visible { outline:3px solid #da8433; outline-offset:1px; border-radius:6px }
+.rt-caption { font-size:13px; margin:10px 0 0; color:var(--muted) }
+.rt-results {
+  display:flex; flex-direction:column; gap:15px; justify-content:space-between; min-width:0;
+  background:#103c39; border-radius:13px; color:white; padding:21px 23px;
+}
+.rt-heading,.rt-node>div:first-child { justify-content:space-between }
+.rt-heading strong { font-size:clamp(25px,2.3vw,32px); line-height:1.2; color:var(--green) }
+.rt-heading span { font-size:14px; color:#def5e3 }
+.rt-node .rt-bar { height:13px; background:#39615d; overflow:hidden; border-radius:5px; gap:0; margin:7px 0; flex-wrap:nowrap }
+.rt-bar span { height:100% }
+.rt-key { font-size:12px; color:#e3f5ed }
+.rt-key span::before { content:""; display:inline-block; width:9px; height:9px; margin-right:5px; border-radius:2px }
+.rt-bar span:first-child,.rt-key span:first-child::before { background:#ffbb8e }
+.rt-bar span:last-child,.rt-key span:last-child::before { background:#8ee9b4 }
+.rt-results p { padding-top:12px; border-top:1px solid #426561; font-size:14px; color:#dcf1e8 }
+@media(max-width:900px) {
+  .rt-lab { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:570px) {
+  .rt-lab .rt-presets { gap:6px; margin-bottom:10px }
+  .rt-lab .rt-presets button { padding:6px 8px; font-size:12px }
+  .rt-pair { gap:8px }
+  .rt-controls { padding:10px }
+  .rt-controls label { font-size:12px; flex-direction:column; align-items:start; flex-wrap:nowrap }
+  .rt-controls h3 { font-size:14px; margin-bottom:0 }
+  .rt-results { padding:15px; gap:12px }
+  .rt-caption,.rt-results p { font-size:12px }
+}

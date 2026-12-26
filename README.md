@@ -2,34 +2,49 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Usage terms](LICENSE)
 
-## Four inference experiments you can change
+**[Open the online lab](https://maxcat1208.github.io/InferenceLab/#routing/en) · [Offline HTML](lab.html)**
 
-Two evaluations each get four out of eight answers right. **Half the items change their verdict.** Which ones? Change a score, reverse a ranking tie, edit one page of a prompt or replay a tool call to see the effect.
+One node can reuse 90% of a prompt but has a 120 ms queue. Another is idle with an empty cache. Which one should serve the request? Change only the queue time and find where the decision flips.
 
-**[Download the interactive lab](lab.html)** using the file view's download button. Open the saved file in a browser and select **EN** for English. The page works offline. The Python examples use only the standard library and synthetic inputs.
+### Eight interactive experiments
 
-| Experiment | Try it | What changes? |
+| Try online | Change one thing | Example and source |
 | --- | --- | --- |
-| [Paired scores](experiments/paired-eval/README.md) | Toggle B's answer to Q3. | The initial flip rate is 50%. Correcting Q3 drops it to 37.5%. |
-| [Top-K ties](experiments/topk-ties/README.md) | Change K from 2 to 3. | At K=2, the two traversal orders select values summing to 3 and 9. At K=3, only their order differs. |
-| [Prefix cache](experiments/prefix-cache/README.md) | Start with `ABCD`, then try `ABCX` and `XBCD`. | With four warm pages, the cache reuses 4, 3 and 0 pages respectively. |
-| [Tool replay](experiments/tool-replay/README.md) | Compare redelivery with double emission. | Both produce two emissions and one simulated action. The delivery counts reveal where the duplicate appeared. |
+| [Cache routing](https://maxcat1208.github.io/InferenceLab/#routing/en) | Lower the wait at A from 120 ms to 70 ms and then 20 ms | [B wins by 50 ms, then a tie, then A wins by 50 ms](experiments/cache-routing/README.md) |
+| [Speculative decoding](https://maxcat1208.github.io/InferenceLab/#speculative/en) | Compare the two 90% acceptance presets | [At K=4 the simulated speedup falls from 1.861× to 0.773×](experiments/speculative-decoding/README.md) |
+| [Benchmark analyzer](https://maxcat1208.github.io/InferenceLab/#benchmark/en) | Examine concurrency 4 | [Throughput rises 18.8% while P95 time to first token rises from 108 to 203 ms](experiments/benchmark-analyzer/README.md) |
+| [Dual drafts](https://maxcat1208.github.io/InferenceLab/#scheduler/en) | Inspect just the first four decisions | [Two queues served with shared phase, four with independent phases](compare.py) |
+| [Prefix cache](https://maxcat1208.github.io/InferenceLab/#prefix/en) | Warm with `ABCD`, change the last or first page | [The three trials reuse 4, 3 and 0 pages](experiments/prefix-cache/README.md) |
+| [Top-K ties](https://maxcat1208.github.io/InferenceLab/#topk/en) | Raise K from 2 to 3 | [Traversal order changes membership at K=2 and only order at K=3](experiments/topk-ties/README.md) |
+| [Paired scores](https://maxcat1208.github.io/InferenceLab/#paired/en) | Flip B’s verdict on Q3 | [The flip rate falls from 50% to 37.5%](experiments/paired-eval/README.md) |
+| [Tool replay](https://maxcat1208.github.io/InferenceLab/#replay/en) | Compare redelivery and double emission | [Both count one action. Delivery counts distinguish them](experiments/tool-replay/README.md) |
 
-### Reproduce the examples
+All presets use synthetic data. The speculative cost curve is illustrative and uses ordinary decoding at the same batch size as the baseline. No model or tool runs, and the examples cannot predict hardware performance.
 
-Use Python 3.10+ from the repository root. [The test runner](check_all.py) covers all four experiments and the original dual-draft scheduler below.
+### Compare your own runs
+
+Open the analyzer and expand **CSV schema & sample files** to download a template. Each successful request contributes six numbers describing concurrency, start, first-token latency, total latency and input/output token counts. Each file supports up to 2 MiB, 30,000 rows and 16 concurrency levels. Calculations stay in the current tab. Reset clears imported results. Links carry only the selected experiment and language.
+
+For fully offline use, download [lab.html](lab.html) from the GitHub file view and open it in a browser. Remove identifiers and prompts before importing.
+
+### Reproduce and test
+
+Python 3.10+ runs the simulations and checks the generated files. Add `--all` to include browser logic tests with Node.js 20+. No third-party packages are needed.
 
 ```sh
 git clone --single-branch --branch showcase/inference-experiments https://github.com/maxcat1208/InferenceLab.git
 cd InferenceLab
 python -B check_all.py
+python -B check_all.py --all
+python -B experiments/cache-routing/routing.py
+python -B experiments/speculative-decoding/speculative.py
 python -B experiments/paired-eval/paired.py --ids
 python -B experiments/topk-ties/topk.py
 python -B experiments/prefix-cache/prefix_cache.py
 python -B experiments/tool-replay/tool_replay.py --case transport --trace
 ```
 
-These examples illustrate decisions and counts. No model, GPU, external tool or service is used. For noncommercial study, research and evaluation under the [usage terms](LICENSE). Commercial use requires prior written permission.
+After editing [the template](web/lab.template.html) or the experiment scripts and styles, run `python -B build_lab.py` and commit both the [offline page](lab.html) and [site entry point](docs/index.html). Available for noncommercial study, research and evaluation under the [usage terms](LICENSE). Commercial use requires prior written permission.
 
 ## Original study · Qwen4 dual-draft scheduling
 
