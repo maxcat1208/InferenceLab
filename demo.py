@@ -29,7 +29,7 @@ class Event:
     tokens: int
 
 
-def simulate(requests, chunk=2048):
+def simulate(requests, chunk=2048, *, per_draft=True):
     """Run one request per turn. A tick is a decision, not wall-clock time."""
     waiting = deque(sorted(requests, key=lambda r: r.ready_at))
     if chunk < 1 or any(r.prompt < 0 or r.output < 1 or r.ready_at < 0 for r in waiting):
@@ -39,7 +39,9 @@ def simulate(requests, chunk=2048):
 
     queues = {(d, p): deque() for d in DRAFTS for p in PHASES}
     drafts = deque(DRAFTS)
-    phases = {d: deque(PHASES) for d in DRAFTS}
+    # The control intentionally shares one preference across both drafters.
+    shared = deque(PHASES)
+    phases = {d: deque(PHASES) if per_draft else shared for d in DRAFTS}
 
     def enqueue(r):
         queues[r.draft, "prefill" if r.prompt else "decode"].append(r)

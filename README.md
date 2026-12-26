@@ -1,36 +1,46 @@
-# Qwen4 dual-draft scheduling · 双草稿调度演示
+# InferenceLab
 
-一篇 5,000 token 的文档正在进入模型，另一个用户已经在等下一段回答。这时还有一个写代码的请求。怎么安排三个请求，才能让长文档和短回答都往前走？
+**English** · [简体中文](README.zh-CN.md) · [Usage terms](LICENSE)
 
-这个小实验用 Python 标准库演示一种调度思路。它使用合成请求，不需要 GPU、权重、密钥或外部服务。适合讨论调度顺序，无法测量吞吐、延迟、草稿接受率或模型准确率。
+Small, reproducible experiments in LLM inference. The first study looks at a scheduling problem we encountered while serving **Qwen4-35B-A3B** with two speculative drafters, MTP and DFlash2.
 
-## 运行 / Run
+## How can two alternating queues leave a request waiting?
 
-Python 3.10+
+Suppose the server switches drafter each turn. It also alternates between reading a prompt (*prefill*) and generating a reply (*decode*). If both decisions follow the same clock, one drafter can always land on prefill and the other on decode.
+
+![A 16-turn synthetic trace. Sharing phase state serves the four queues 8, 0, 0, 8 times. Separate phase state serves each queue four times.](timeline.svg)
+
+In this example, the text reply gets **zero turns out of 16** even though it is ready from the start. Let each drafter remember its own next phase and all four queues get a turn within the first four decisions.
+
+## Reproduce the trace
+
+Python 3.10+ · standard library · CPU only
 
 ```sh
-python -B demo.py
-python -B -m unittest -v
+git clone https://github.com/maxcat1208/InferenceLab.git
+cd InferenceLab
+python compare.py
+python demo.py
+python -m unittest -v
 ```
 
-| 决策轮次 | 草稿器 | 阶段 | 请求 | 本轮 token |
-| ---: | --- | --- | --- | ---: |
-| 0 | MTP | 预填充 | document | 2,048 |
-| 1 | DFlash2 | 预填充 | function | 160 |
-| 2 | MTP | 解码 | answer | 1 |
-| 3 | DFlash2 | 解码 | function | 1 |
-| 4 | MTP | 预填充 | document | 2,048 |
+| Experiment | What to look for |
+| --- | --- |
+| [Shared vs. per-draft phase](compare.py) | Two prompts of eight chunks each, plus two replies already decoding. Compare the first 16 scheduling decisions under both policies. |
+| [Mixed arrivals](demo.py) | A 5,000-token prompt, a code request, a reply in progress and a mock tool request that becomes ready at turn 5. |
+| [Checks](test_compare.py) | Change the chunk size and verify that both policies finish the same amount of work. Try the single-drafter control. |
 
-第 2 轮，短回答已经继续生成。长文档在第 0、4、8 轮分别处理 2,048、2,048 和 904 个 token。模拟的工具请求到第 5 轮才就绪，之后与普通请求排队。把 [demo.py](demo.py) 末尾的 `simulate(EXAMPLE)` 换成 `simulate(EXAMPLE, chunk=512)`，观察文档被切成几块、短回答在哪一轮结束。
+Try `python compare.py --chunks 3`. A shorter observation window changes the counts. The first four turns still reach every queue with independent phase state.
 
-## How it works
+**What the numbers mean.** A turn serves one request. Prefill consumes up to 2,048 input tokens and decode emits one synthetic token. The trace measures order only. It cannot predict latency, GPU throughput or draft acceptance. Task labels stand in for routing. There is no model execution, real batching or KV cache.
 
-1. Synthetic labels route code requests to DFlash2 and the other requests to MTP. A zero-length prompt represents a request already decoding.
-2. Recheck readiness on each turn. Rotate between available drafters. Each drafter remembers whether to prefer prefill or decode next.
-3. Run one request from the selected queue. Prefill consumes a bounded chunk. Decode emits one synthetic token. Return unfinished requests to the appropriate queue.
+## Field notes
 
-The trace illustrates scheduling decisions only. There is no real model execution, batching, grammar compiler, KV cache or speculative verification. The program is an independent teaching example, not a loadable framework patch. The tests check ordering, readiness and token accounting.
+- [Qwen4 serving discussion · vLLM #75108](https://github.com/vllm-project/vllm/issues/75108#issuecomment-8061921765) describes separate phase state, rechecking request readiness and chunking long prompts in a customized runtime. The experiment here isolates one mechanism with a deliberately simple control.
+- [Tool selection · Qwen4 #41](https://github.com/QwenLM/Qwen4/issues/41) documents two synthetic examples where tool selection went wrong before API parsing. The scheduling experiment makes no claim about fixing these errors.
 
-## 讨论背景 / Context
+## Compare your own workload
 
-[Qwen4 serving discussion in vLLM #75108](https://github.com/vllm-project/vllm/issues/75108#issuecomment-8061921765) describes phase separation and prefill chunking in a customized serving environment. Scheduling alone does not establish a fix for tool-selection errors. [Qwen4 #41](https://github.com/QwenLM/Qwen4/issues/41) documents separate generation controls.
+[Open an issue](https://github.com/maxcat1208/InferenceLab/issues) with a small synthetic request list, your Python version and the first turn where the policies differ. Please omit real prompts, credentials and service addresses.
+
+The example and accompanying materials are available for noncommercial study, research and evaluation under the [usage terms](LICENSE). Commercial use requires prior written permission. For licensing inquiries, [contact the maintainer](https://github.com/maxcat1208/InferenceLab/issues/new?title=Commercial%20licensing%20inquiry) without posting confidential details.
