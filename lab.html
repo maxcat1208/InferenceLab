@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>InferenceLab · 推理实验室</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182b2e;--muted:#526b6b;--line:#d9e0da;--teal:#006b60;--green:#b5f095;--red:#a63f21;--orange:#ffc59e;--bg:#f6f7f2}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;padding:0;background:none;border:0}
+button:hover{filter:brightness(.94)}
+button:focus-visible,a:focus-visible{outline:3px solid #de8c33;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+svg{display:block;flex:none}a{color:inherit}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1140px,92%);margin:auto}
+header .wrap,.row,.brand,.lang,nav,nav button,.btn,.state,.intro,.legend,.set,.subhead,footer,.cmd,.callouts,.countrow{display:flex;align-items:center}
+header .wrap,.between,.intro,.subhead,footer,.countrow{justify-content:space-between}
+header .wrap{min-height:64px}.brand{font-size:21px;letter-spacing:-.6px;font-weight:750;gap:10px}
+.small{font-size:12px;color:var(--muted)}.row{gap:16px}.state{font-size:13px;gap:7px;color:var(--muted)}
+.state::before{content:'';height:7px;width:7px;border-radius:50%;background:#188a72}
+.lang,.set{padding:4px;border:1px solid #d5ddd6;background:#f5f7f4;width:fit-content;border-radius:9px;gap:3px}
+.lang button,.set button{border-radius:6px;color:var(--muted);padding:4px 12px;white-space:nowrap;font-size:13px;line-height:1.45}
+.lang [aria-pressed=true],.set [aria-pressed=true]{color:white;background:#184340;font-weight:600}
+.intro{gap:20px;margin:33px 0 28px}
+.intro svg{width:225px;max-width:25%;height:auto}
+h1{font-size:clamp(32px,3.4vw,43px);line-height:1.25;letter-spacing:-1px;font-weight:750}
+.intro p{color:var(--muted);margin-top:9px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+nav button{position:relative;font-weight:600;text-align:left;line-height:1.3;font-size:16px;gap:12px;padding:15px 17px;background:#fff;border:1px solid #d4ded6;border-radius:11px}
+nav button[aria-pressed=true]{background:#e0f3e7;border-color:#17806f;color:#075c50;box-shadow:inset 0 0 0 .5px #17806f}
+nav .no,.mono,code,.big,.num,.math,.order,.value,.steps,.rail span{font-family:Consolas,"SFMono-Regular",Menlo,monospace;font-variant-numeric:tabular-nums}
+nav .no{font-size:12px;letter-spacing:1px;color:#64807a;margin-left:auto}
+nav svg{color:#167667}
+article{background:white;border:1px solid #d9e1da;border-radius:17px;padding:28px 30px 22px;box-shadow:0 4px 14px #14333005}
+.subhead{gap:15px;align-items:flex-start;margin-bottom:25px}
+h2{font-size:clamp(20px,2vw,26px);line-height:1.4;letter-spacing:-.4px}
+.hint{font-size:14px;color:var(--muted);margin-top:6px}.btn{font-size:13px;gap:7px;border:1px solid #d4dfd7;border-radius:8px;padding:7px 12px;white-space:nowrap;background:white}
+.btn:hover,.btn.active{background:#e9f7ed;color:var(--teal);border-color:#89b4a6}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:30px;align-items:stretch}
+.board{align-self:center;min-width:0;padding:4px 0}
+.outputs{background:#103c39;color:#f9fff7;border-radius:13px;padding:23px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:15px;min-width:0}
+.outputs .caption{color:#d2e9e2;font-weight:550;font-size:14px}
+.big{font-size:48px;line-height:1.2;letter-spacing:-2px;color:var(--green);font-weight:650}
+.outputs p{font-size:13px;color:#d5e6e1}
+.outputgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #416661;padding-top:13px}
+.num{font-weight:650;font-size:22px;line-height:1.35;display:block}
+.outputgrid span{color:#c2dcd3;font-size:13px}
+.pairgrid{display:grid;grid-template-columns:minmax(48px,1.2fr) repeat(8,minmax(0,1fr));align-items:center;gap:9px}
+.pairgrid .id,.center{text-align:center}
+.id{font:14px Consolas,monospace;color:#536d65}
+.label{font-size:14px;font-weight:600;line-height:1.4}
+.cell{height:54px;display:flex;align-items:center;justify-content:center;background:#f3f5f2;border:1px solid transparent;border-radius:8px;color:#607771;font:500 24px/1 Consolas,monospace;transition:transform .12s}
+button.cell:hover,.tile:hover{border-color:#328576;transform:translateY(-2px)}
+.pass{background:#d8f2e0;color:#08715e}
+.cell.delta{height:36px;border-radius:7px;font-weight:600;font-size:17px;background:transparent}
+.delta.gain{color:#076653;background:#dbf4ec}
+.delta.loss{color:var(--red);background:#ffeadf}
+.legend{gap:16px;color:#526b66;font-size:13px;flex-wrap:wrap;margin-top:20px}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:#b8c8c0}
+.plus,.wins{background:#71d3a0}.minus,.losses{background:#ffa87c}.same{background:#41645f}
+.bar{height:9px;display:flex;width:100%;border-radius:6px;overflow:hidden;margin:9px 0}
+.bar span{height:100%}
+.math{font-size:14px;letter-spacing:.3px}
+.callouts{align-items:flex-start;gap:12px;padding-top:20px;margin-top:24px;border-top:1px solid #e0e8e2;line-height:1.75;color:#445e59;font-size:14px}
+.callouts strong{font-weight:650;color:var(--teal)}
+.callouts svg{margin-top:3px;color:var(--teal)}
+.cmd{margin:14px 0 20px;gap:11px;flex-wrap:wrap;color:#4e6460;font-size:13px}
+code{border-radius:6px;background:#e9eee8;padding:4px 8px;color:#254943;word-break:break-all;font-size:13px}
+footer{padding:16px 0 26px;font-size:12px;gap:12px;flex-wrap:wrap;color:#586c68;border-top:1px solid var(--line)}
+.choices{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.topgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.score{background:#f3f6f2;border:1px solid #e2e9e2;border-radius:10px;padding:10px 6px;text-align:center}
+.score.tied{border-color:#e8ad69;background:#fef4e8}
+.score .num{font-size:25px}.score span{font-size:13px;color:#556561}
+.score .row{gap:6px;justify-content:center;margin:7px 0}
+.score button{font-size:17px;line-height:1;min-width:26px;min-height:26px;background:white;border:1px solid #d4dfd7;border-radius:6px}
+button:disabled{opacity:.4;cursor:default}
+.scan{display:grid;grid-template-columns:1.3fr 1.7fr .8fr;padding:9px 3px;gap:9px;font-size:14px;border-bottom:1px solid #e0e8de}
+.scan.head{color:var(--muted);font-size:12px}.scan b{text-align:right}
+.pagerow{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:9px;align-items:center;margin-top:10px}
+.tile{border:1px solid #dbe3dd;border-radius:10px;background:#eff3ee;padding:15px 0;font:600 23px Consolas,monospace;text-align:center}
+.tile.hit{background:#dcf4e4;color:#07705c;border-color:#98ceb4}.tile.miss{background:#ffece1;color:var(--red);border-color:#efcdb8}
+.tile span{display:block;font-size:12px;font-family:inherit;margin-top:4px;font-weight:400}
+.rail{display:flex;gap:10px;margin-top:18px;align-items:center;flex-wrap:wrap}
+.rail span{background:#ecf2ed;font-size:14px;padding:4px 9px;border-radius:6px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:20px 0}
+.step{padding:13px 1px;text-align:center;border-radius:9px;background:#edf2ed}
+.step strong{font:inherit;font-size:13px;color:#516762}
+.step b{font-size:28px;display:block;color:#154c46}
+.step.changed{background:#fcead7}
+.events{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.events>div{font-size:13px;display:flex;align-items:center;gap:9px}
+.events .value{min-width:95px;color:#385d59;background:#eef4f0;border-radius:4px;padding:4px 7px}
+button,a{-webkit-tap-highlight-color:transparent}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr) 254px;gap:20px}.pairgrid{gap:6px}.outputs{padding:17px}.cell{height:46px}.intro{margin:25px 0 20px}nav button{padding:13px 11px;gap:7px;font-size:14px}.intro svg{max-width:20%}article{padding:23px 21px}.score .row{gap:3px}}
+@media(max-width:840px){.work{grid-template-columns:1fr}.outputs{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px 22px}.outputgrid{border-top:0;padding-top:0}.outputs>p{grid-column:1/-1}.big{font-size:38px}.intro svg,nav .no{display:none}nav button{justify-content:center}.cell{height:50px}.subhead{margin-bottom:19px}.legend{margin-top:14px}.callouts{margin-top:18px;padding-top:14px}.cmd{margin-bottom:14px}}
+@media(max-width:570px){.wrap{width:92%}header .wrap{min-height:56px}.brand{font-size:18px;gap:6px}.brand svg{width:26px}.lang button{padding:4px 9px}.state{display:none}.intro{margin:22px 0 17px}.intro p{font-size:13px;margin-top:5px}nav{grid-template-columns:1fr 1fr;margin-bottom:15px;gap:7px}nav button{justify-content:start;font-size:14px;padding:11px 12px}h1{font-size:28px}.subhead{gap:5px;margin-bottom:14px}.subhead .btn{padding:7px}.subhead .btn span{display:none}.subhead h2{font-size:19px}.hint{font-size:13px}article{padding:18px 13px 15px;border-radius:13px}.pairgrid{gap:4px;grid-template-columns:33px repeat(8,minmax(0,1fr))}.cell{height:39px;font-size:19px;border-radius:6px}.cell.delta{font-size:14px;height:27px}.label,.id{font-size:12px}.legend{gap:8px 12px;font-size:12px}.work{gap:12px}.outputs{padding:14px 15px;gap:8px 12px}.num{font-size:19px}.big{font-size:33px}.outputs .caption,.outputgrid span,.outputs p{font-size:12px}.outputgrid{gap:8px}.callouts{font-size:13px;gap:8px}.choices{gap:7px}.choices button,.set button{font-size:12px;padding:6px 8px}.topgrid{gap:5px}.score{padding:7px 2px}.score .row{flex-wrap:wrap;gap:2px}.score .num{width:100%;order:-1;font-size:22px}.score button{min-width:24px;min-height:25px}.score span,.scan{font-size:12px}.step strong{font-size:10px}.steps{gap:4px}.step b{font-size:22px}.pagerow{gap:5px}.tile{font-size:18px;padding:10px 0}.cmd{font-size:12px}footer{justify-content:flex-start;gap:3px}.row{gap:8px}code{font-size:12px}.outputgrid .num{overflow-wrap:anywhere}.outputs .big{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="31" height="34" viewBox="0 0 36 38" aria-hidden="true"><path fill="#123f39" d="m2 27 16-9 16 9-16 9z"/><path fill="#379680" stroke="white" stroke-width="2" d="m0 20 18-10 18 10-18 10z"/><path fill="#137763" stroke="white" stroke-width="2" d="M0 12 18 2l18 10-18 10z"/><path d="m13 12 5-3 5 3-5 3z" fill="#ffdc95"/></svg>InferenceLab</div>
+<div class="row"><div class="state" id="state"></div><div class="lang"><button id="zh" lang="zh-CN">中文</button><button id="en" lang="en">EN</button></div></div>
+</header>
+<main class="wrap"><div class="intro"><div><h1 id="headline"></h1><p id="lead"></p></div>
+<svg viewBox="0 0 244 78" fill="none" aria-hidden="true"><defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#bac9bf"/></pattern></defs><path fill="url(#dots)" d="M0 0h244v78H0z"/><g stroke="#39786e" stroke-width="1.8" stroke-linejoin="round">
+<path d="M8 20h53l36 40h70l32-40h36M8 60h53l36-40h70l32 40h36" />
+<g fill="#cce8d8"><circle cx="17" cy="20" r="7"/><circle cx="17" cy="60" r="7"/><rect x="109" y="10" width="20" height="20" rx="4"/><rect x="109" y="50" width="20" height="20" rx="4"/></g>
+<g fill="#f8c28c"><circle cx="56" cy="60" r="6"/><rect x="148" y="50" width="20" height="20" rx="4"/><circle cx="228" cy="20" r="7"/></g>
+<g fill="#197260"><circle cx="56" cy="20" r="6"/><rect x="148" y="10" width="20" height="20" rx="4"/><circle cx="228" cy="60" r="7"/></g></g></svg></div>
+<nav id="nav"></nav>
+<article><div class="subhead"><div><h2 id="title"></h2><p class="hint" id="hint"></p></div><button id="reset" class="btn"></button></div>
+<div id="work" class="work"></div>
+<div class="callouts"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#087365" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v6m0-10v2"/></svg><div id="note"></div></div></article>
+<div class="cmd" id="cmd"></div>
+<footer><span id="scope"></span><span id="terms"></span></footer></main>
+<noscript>请启用 JavaScript。 Enable JavaScript to run these examples.</noscript>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const routes=["paired","topk","prefix","replay"];
+const initial=()=>[["11110000","11001100"],{k:2,scores:[9,7,7,2]}, {pages:"ABCX",cap:4},0];
+const models=initial();
+let english=false, tab=Math.max(0,routes.indexOf(location.hash.slice(1)));
+const t=(cn,en)=>english?en:cn;
+const svg=(path,w=20)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+const icons=["M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v5H3zM14 15h7v5h-7z","M4 5h16M4 12h10M4 19h5M20 10v10m-3-3 3 3 3-3","M4 4h16v6H4zM4 14h16v6H4zM7 7h2m-2 10h2","M4 6h10l4 4m2-7v7h-7M20 18H10l-4-4m-2 7v-7h7"];
+function btn(key,label,on=false,extra=""){
+  return '<button data-key="'+key+'" class="btn '+(on?'active':'')+'" '+extra+'>'+label+'</button>';
+}
+function choose(key,values,val){
+  return '<div class="set">'+values.map((v,i)=>'<button data-key="'+key+'-'+i+'" aria-pressed="'+(v===val)+'">'+v+'</button>').join('')+'</div>';
+}
+function stats(label,big,line,grid,extra=""){
+  return '<aside class="outputs" aria-live="polite"><div><div class="caption">'+label+'</div><div class="big">'+big+'</div>'+line+'</div><div class="outputgrid">'+grid.map(([a,b])=>'<div><span>'+a+'</span><b class="num">'+b+'</b></div>').join('')+'</div>'+(extra?'<p>'+extra+'</p>':'')+'</aside>';
+}
+function board(markup,metrics){
+  $('work').innerHTML='<div class="board">'+markup+'</div>'+metrics;
+}
+function intro(title,hint,note,cli){
+  $('title').textContent=title;$('hint').textContent=hint;
+  $('note').innerHTML='<strong>'+t('如何解读','Interpretation')+'</strong>　'+note;
+  $('cmd').innerHTML='<span>'+(tab===0?t('仓库根目录 · 仅复现默认样例','From the repository root · Default CSVs only'):t('仓库根目录 · 运行示例','Run from the repository root'))+'</span><code>python -B experiments/'+cli+'</code>';
+}
+function paired(){
+  let [a,b]=models[0],up=0,down=0,cell='';
+  const ids=Array.from({length:8},(_,i)=>i);
+  const count=x=>Array.from(x,Number).reduce((s,i)=>s+i,0);
+  const scores=[count(a),count(b)];
+  let h='<div class="pairgrid"><div></div>'+ids.map(i=>'<div class="id">Q'+(i+1)+'</div>').join('');
+  for(const [r,s] of [a,b].entries()){
+    const row=r?'B':'A';
+    h+='<div class="label">'+row+'</div>';
+    for(const i of ids){
+      const ok=s[i]==='1';
+      h+='<button class="cell '+(ok?'pass':'')+'" data-key="cell-'+r+'-'+i+'" aria-label="'+row+' Q'+(i+1)+' '+(ok?t('答对','correct'):t('答错','wrong'))+'" aria-pressed="'+ok+'">'+(ok?'✓':'×')+'</button>';
+    }
+  }
+  h+='<div class="label">Δ</div>';
+  for(const i of ids){
+    const d=+b[i]-a[i];up+=d===1;down+=d===-1;
+    h+='<div class="cell delta '+(d>0?'gain':d<0?'loss':'')+'">'+(d>0?'+1':d<0?'−1':'·')+'</div>';
+  }
+  const flips=up+down;
+  h+='</div><div class="legend"><span><i class="dot plus"></i>'+t('错 → 对','Gained')+'</span><span><i class="dot minus"></i>'+t('对 → 错','Lost')+'</span><span><i class="dot"></i>'+t('得分未变','Unchanged')+'</span></div>';
+  const fmt=n=>(n>0?'+':'')+n;
+  const bar='<div class="bar"><span class="wins" style="width:'+up*12.5+'%"></span><span class="losses" style="width:'+down*12.5+'%"></span><span class="same" style="width:'+(8-flips)*12.5+'%"></span></div>';
+  board(h,stats(t('逐题翻转率','Item flip rate'),flips*12.5+'%',bar,[[t('A 轮得分','Run A'),scores[0]+'/8'],[t('B 轮得分','Run B'),scores[1]+'/8'],[t('新增答对','Gained'),up],[t('新增答错','Lost'),down]],t('准确率变化 '+fmt((up-down)*12.5)+' 个百分点。','Accuracy changed by '+fmt((up-down)*12.5)+' percentage points.')));
+  intro(scores[0]===scores[1]?t('总分相同，哪些题变了？','Same score, different answers?'):t('总分变了，哪些题有变化？','Different scores. Which answers changed?'),t('点击 A、B 两行的任意格子，切换答对或答错。','Select any cell in A or B to toggle the verdict.'),
+    t('本次有 '+flips+' 道题变了。翻转数是新增答对数与新增答错数之和，净增分则看两者之差。仅比较同一批题的二元得分。',flips+(flips===1?' verdict changed.':' verdicts changed.')+' Add gains and losses to count flips. Subtract losses from gains to find the net score change. This is a descriptive comparison on matched items.'),'paired-eval/paired.py --ids');
+}
+function topk(){
+  const {k,scores}=models[1],values=[1,2,8,4];
+  let h='<div class="row"><b>K</b>'+choose("k",[1,2,3,4],k)+'<span class="small">'+t('按分数选前 K 项','Select by score')+'</span></div>';
+  h+='<div class="topgrid">'+scores.map((s,i)=>{
+    const step=(dir,sign,bound)=>'<button data-key="score-'+i+'-'+dir+'" aria-label="ID '+i+' '+(dir?t('加分','increase'):t('减分','decrease'))+'" '+(s===bound?'disabled':'')+'>'+sign+'</button>';
+    return '<div class="score '+(scores.filter(x=>x===s).length>1?'tied':'')+'"><span>ID '+i+'</span><div class="row">'+step(0,'−',0)+'<b class="num">'+s+'</b>'+step(1,'+',12)+'</div><span>'+t('关联值 ','Value ')+values[i]+'</span></div>';
+  }).join('')+'</div>';
+  const calculate=(reverse,fix)=>{
+    const arr=reverse?[3,2,1,0]:[0,1,2,3];
+    const ids=arr.sort((a,b)=>scores[b]-scores[a]||(fix?a-b:0)).slice(0,k);
+    return {ids,total:ids.reduce((s,i)=>s+values[i],0)};
+  };
+  const [a,b,c]=[calculate(false,false),calculate(true,false),calculate(true,true)];
+  const diff=a.ids.some((v,i)=>b.ids[i]!==v),members=a.ids.some(v=>!b.ids.includes(v));
+  const row=(name,r)=>'<div class="scan"><span>'+name+'</span><span class="order">'+r.ids.join(' · ')+'</span><b>'+r.total+'</b></div>';
+  h+='<div class="scan head"><span>'+t('并列时','Tie rule')+'</span><span>'+t('入选 ID','Selected IDs')+'</span><b>'+t('关联值之和','Value sum')+'</b></div>'+row(t('先到优先 · 正序','First · forward'),a)+row(t('先到优先 · 逆序','First · reverse'),b)+row(t('小 ID 优先 · 双向','Low ID · both'),c);
+  board(h,stats(t('先到优先 · 关联值之和','First seen · value sums'),a.total+' / '+b.total,'<p>'+t('正序 / 逆序','Forward / reverse')+'</p>',[[t('固定小 ID · 正序','Low ID · forward'),c.total],[t('固定小 ID · 逆序','Low ID · reverse'),c.total]],members?t('入选成员发生变化。','Different items are selected.'):diff?t('成员相同，仅顺序改变。','Same items in a different order.'):t('两次入选的成员和顺序一致。','Same items in the same order.')));
+  intro(t('遇到同分，Top-K 选中了谁？','Who wins a Top-K tie?'),t('调整 K 或分数。橙色表示同分，关联值保持不变。','Adjust K or a score. Orange marks tied scores. Values stay fixed.'),
+    t('正序按 ID 从 0 到 3 遍历，逆序相反。先按分数降序，再按原始 ID 升序，就能让并列项的次序固定。关联值来自合成数据。','Forward scans IDs 0 through 3. Reverse scans the opposite way. Break equal scores by the lower original ID for consistent selection. The payload values are synthetic.'),'topk-ties/topk.py -k '+k+' --scores '+scores.join(' '));
+}
+function prefix(){
+  const {pages,cap}=models[2],warm='ABCD';
+  let hits=0;
+  while(hits<cap&&pages[hits]===warm[hits])hits++;
+  let h='<div class="row"><b>'+t('缓存容量','Capacity')+'</b>'+choose("cap",[0,1,2,3,4],cap)+'</div>';
+  h+='<div class="pagerow"><div class="label">'+t('预热','Warm')+'</div>'+Array.from(warm,(p,i)=>'<div class="tile" style="opacity:'+(i<cap?1:0.44)+'">'+p+'</div>').join('')+'</div>';
+  h+='<div class="pagerow"><div class="label">'+t('请求','Query')+'</div>'+Array.from(pages,(p,i)=>'<button class="tile '+(i<hits?'hit':'miss')+'" data-key="page-'+i+'">'+p+'<span>'+(i<hits?t('命中','Hit'):t('未命中','Miss'))+'</span></button>').join('')+'</div>';
+  h+='<div class="rail"><b class="small">'+t('预热后保存的键','Resident keys')+'</b>'+(cap?Array.from({length:cap},(_,j)=>'<span>'+warm.slice(0,j+1)+'</span>').join(''):'∅')+'</div>';
+  h+='<div class="legend">'+['ABCD','ABCX','XBCD'].map(p=>btn('warm-'+p,p,pages===p)).join('')+'</div>';
+  board(h,stats(t('可复用的前缀页','Reusable prefix pages'),hits+' / 4','<div class="bar"><span class="wins" style="width:'+hits*25+'%"></span><span class="same" style="flex:1"></span></div>',[[t('命中率','Hit rate'),hits*25+'%'],[t('需计算','Misses'),4-hits]],cap===0?t('容量为零，不保存任何页。','Capacity is zero. No pages are stored.'):hits===4?t('四页全部复用。','All four pages match.'):hits===cap?t('当前已达到缓存容量。','All resident pages matched.'):t('第 '+(hits+1)+' 页前缀已改变，后续页也要重新计算。','Prefix mismatch at page '+(hits+1)+'. The suffix must also be recomputed.')));
+  intro(t('只改一页，缓存还能复用多少？','Change one page. How much can be reused?'),t('点击请求中的页，在原字符和 X 之间切换。每次重新预热。','Toggle a query page between its original letter and X. Each trial starts fresh.'),
+    t('每个字母代表一个完整的合成页，键包含从开头到当前页的全部内容。只统计连续前缀命中，无法用来推算真实延迟。','Each letter stands for one full synthetic page. Its key includes the entire prefix up to that page. These logical hits do not measure runtime latency.'),'prefix-cache/prefix_cache.py --capacity '+cap+' '+pages);
+}
+function replay(){
+  const names=[t('传输重放','Redelivery'),t('解析重复','Double emission'),t('不同 ID','Distinct IDs'),t('参数截断','Truncated'),t('同号冲突','ID conflict')];
+  const scenes=['transport','decoder','distinct','truncated','conflict'];
+  const n=models[3];
+  let h='<div class="choices">'+names.map((v,i)=>btn('case-'+i,v,n===i,'aria-pressed="'+(n===i)+'"')).join('')+'</div>';
+  const sources=n===2?['A','B']:n===4?['A','A']:['A'];
+  const deliveries=n===0?[0,0]:sources.map((_,i)=>i);
+  const seen=new Map(), lines=[];
+  let parsed=0,emitted=0,rejected=0,replays=0,conflicts=0;
+  const add=(name,msg)=>lines.push('<div><span class="value">'+name+'</span><span>'+msg+'</span></div>');
+  for(const i of deliveries){
+    const id=sources[i],color=n===4&&i===1?'gold':'blue';
+    if(n===3){rejected++;add('A / …',t('参数未闭合，拒绝解析','Incomplete arguments. Rejected.'));continue}
+    parsed++;
+    for(let j=0;j<(n===1?2:1);j++){
+      emitted++;
+      if(!seen.has(id)){seen.set(id,color);add(id+' / '+color,t('登记一次模拟动作','Count one simulated action'))}
+      else if(seen.get(id)===color){replays++;add(id+' / '+color,t('已处理，跳过重放','Already counted. Skip replay.'))}
+      else{conflicts++;add(id+' / '+color,t('参数冲突，拦截','Conflicting arguments. Blocked.'))}
+    }
+  }
+  const values=[sources.length,deliveries.length,parsed,emitted,seen.size];
+  const captions=t(['生成','送达','解析','发出','计数'],['Source','Deliver','Parse','Emit','Count']);
+  h+='<div class="steps">'+values.map((v,i)=>'<div class="step '+(i&&values[i-1]!==v?'changed':'')+'"><strong>'+captions[i]+'</strong><b>'+v+'</b></div>').join('')+'</div><div class="events">'+lines.join('')+'</div>';
+  const notes=[t('一个完整调用被送达两次。','One call is delivered twice.'),t('一次解析发出两份相同结果。','One parse emits two copies.'),t('两个 ID 相互独立，即使参数相同。','The same arguments belong to two distinct IDs.'),t('没有得到完整参数，计数保持为零。','No complete arguments reach the counter.'),t('保留同一 ID 首次通过的参数。','The first valid arguments for this ID are retained.')];
+  board(h,stats(t('模拟动作数','Simulated actions'),String(seen.size),'<p>'+notes[n]+'</p>',[[t('跳过重放','Replays'),replays],[t('参数冲突','Conflicts'),conflicts],[t('解析拒绝','Rejected'),rejected],[t('发出结果','Emissions'),emitted]],''));
+  intro(t('同一个调用，为什么出现两次？','Why did one call appear twice?'),t('切换事件场景。橙色标记计数发生变化的阶段。','Choose a scenario. Orange highlights a change in count.'),
+    t('仅在一次串行重放中按调用 ID 去重。示例工具 paint_dot 只更新内存计数，不执行真实动作，也不保证跨进程或重启后的去重。','Calls are deduplicated by ID within one sequential stream. The fictional paint_dot tool only increments an in-memory counter. No action runs, and there is no cross-process or restart guarantee.'),'tool-replay/tool_replay.py --case '+scenes[n]+' --trace');
+}
+function render(){
+  document.documentElement.lang=english?'en':'zh-CN';
+  document.title=t('InferenceLab · 推理实验室','InferenceLab · Interactive experiments');
+  $('zh').setAttribute('aria-pressed',!english);$('en').setAttribute('aria-pressed',english);
+  $('state').textContent=t('合成数据 · 离线运行','Synthetic inputs · Offline');
+  $('headline').textContent=t('推理实验室','Inference experiments');
+  $('lead').textContent=t('四个可动手的小实验。改一个条件，看看结果在哪一步发生变化。','Four hands-on experiments. Change one condition and see where the result diverges.');
+  $('scope').textContent=t('仅演示算法与计数逻辑，未运行模型或测量硬件性能。','Simulated behavior only. No model inference or hardware benchmarks.');
+  $('terms').textContent=t('非商业学习、研究与评估 · 商业使用需事先取得书面许可','Noncommercial study, research and evaluation · Commercial use requires prior written permission');
+  const labs=t(['配对评测','Top-K 同分','前缀缓存','工具调用'],['Paired scores','Top-K ties','Prefix cache','Tool replay']);
+  $('nav').setAttribute('aria-label',t('选择实验','Choose experiment'));
+  $('nav').innerHTML=labs.map((v,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'">'+svg(icons[i])+v+'<span class="no">0'+(i+1)+'</span></button>').join('');
+  $('reset').innerHTML=svg('M3 11a9 9 0 1 1 2 7M3 4v7h7',17)+'<span>'+t('恢复示例','Reset')+'</span>';
+  $('reset').setAttribute('aria-label',t('恢复示例','Reset'));
+  draw();
+}
+function draw(){[paired,topk,prefix,replay][tab]()}
+$('zh').onclick=()=>{english=false;render()};
+$('en').onclick=()=>{english=true;render()};
+$('nav').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  tab=Number(b.dataset.tab);
+  try{history.replaceState(null,'','#'+routes[tab])}catch{}
+  render();$('nav').children[tab].focus({preventScroll:true});
+};
+$('reset').onclick=()=>{models[tab]=initial()[tab];draw()};
+const setAt=(s,i,v)=>s.slice(0,i)+v+s.slice(i+1);
+$('work').onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const key=b.dataset.key,[action,n,j]=key.split('-'),i=Number(n);
+  const m=models[tab];
+  switch(action){
+    case 'cell': m[i]=setAt(m[i],+j,m[i][+j]==='1'?'0':'1');break;
+    case 'score': m.scores[i]+=j==='1'?1:-1;break;
+    case 'k': m.k=i+1;break;
+    case 'cap': m.cap=i;break;
+    case 'warm': m.pages=n;break;
+    case 'page': m.pages=setAt(m.pages,i,m.pages[i]==='X'?'ABCD'[i]:'X');break;
+    case 'case': models[tab]=i;break;
+  }
+  draw();
+  const next=Array.from($('work').querySelectorAll('button')).find(x=>x.dataset.key===key);
+  if(next&&!next.disabled)next.focus({preventScroll:true});
+};
+window.addEventListener('hashchange',()=>{tab=Math.max(0,routes.indexOf(location.hash.slice(1)));render()});
+render();
+</script>
+</body>
+</html>
