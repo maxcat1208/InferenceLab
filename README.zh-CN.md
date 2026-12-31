@@ -19,11 +19,17 @@
   <a href="README.md">English</a>
 </p>
 
+> **[Qwen4-35B-A3B 实测 · 两路并发没变快，四路还值得测吗？](docs/qwen4-sweep.zh-CN.md)**
+>
+> 并发从 1 增到 2，吞吐几乎没变。并发 4 时，两轮吞吐分别达到 323 和 352 tok/s，首字 P95 也都超过了 300 ms。文章列出 120 条请求的汇总结果和复测命令。
+
 ## 快速开始
 
-在项目根目录运行。合成样例完全离线，无需显卡、模型或密钥。
+用 Python 3.10 或更新版本对比两组合成数据。样例完全离线，无需显卡、模型或密钥。
 
 ```sh
+git clone https://github.com/maxcat1208/InferenceLab.git
+cd InferenceLab
 python -m inferencelab benchmark --demo a --out run-a
 python -m inferencelab benchmark --demo b --baseline run-a/summary.json --out run-b
 ```
@@ -48,7 +54,7 @@ python -m inferencelab benchmark --url http://127.0.0.1:8000/v1 --model YOUR_MOD
 
 每次运行生成离线报告、可用于版本对比的 `summary.json` 和供[浏览器分析器](experiments/benchmark-analyzer/README.zh-CN.md)导入的 `requests.csv`。CSV 只含成功请求，完整失败统计保留在报告中。
 
-**低增长会持续吗？** 在同一环境用 `--reverse` 从高到低复测，输出到另一个目录。报告按并发从小到大排列，标出首次增长不足 10% 的档位和后续恢复增长的档位。先看两种顺序是否一致，再判断是否需要测试更高并发。
+**低增长会持续吗？** 在同一环境用 `--reverse` 从高到低复测，输出到另一个目录。报告按并发从小到大排列，标出首次增长不足 10% 的档位和后续恢复增长的档位。[查看正反序复测命令与判读方法](docs/qwen4-sweep.zh-CN.md#复测方法)。
 
 ### 复现一个调度问题
 

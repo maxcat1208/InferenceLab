@@ -1,6 +1,6 @@
 # 两轮推理压测怎么比
 
-[English](benchmark.md) · [首页](../README.zh-CN.md) · [许可](../LICENSE)
+[English](benchmark.md) · [首页](../README.zh-CN.md) · [Qwen4 实测](qwen4-sweep.zh-CN.md) · [许可](../LICENSE)
 
 使用 Python 3.10 或更新版本。在项目根目录直接运行下面的命令，运行时只用标准库。也可以在独立虚拟环境中执行 `python -m pip install .`，然后以 `inferencelab` 替代 `python -m inferencelab`。构建时需要 setuptools。此版本没有发布到 PyPI。
 

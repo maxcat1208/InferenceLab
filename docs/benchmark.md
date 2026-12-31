@@ -1,6 +1,6 @@
 # Compare streaming inference runs
 
-[简体中文](benchmark.zh-CN.md) · [Home](../README.md) · [License](../LICENSE)
+[简体中文](benchmark.zh-CN.md) · [Home](../README.md) · [Qwen4 case study](qwen4-sweep.md) · [License](../LICENSE)
 
 Run from the checkout with Python 3.10+ and the standard library. To get the `inferencelab` executable, run `python -m pip install .` in a virtual environment. This builds the package with setuptools. This version has no PyPI release.
 

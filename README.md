@@ -19,11 +19,17 @@ Benchmark streaming chat endpoints, compare two versions and share a self-contai
   <a href="README.zh-CN.md">中文说明</a>
 </p>
 
+> **[Qwen4-35B-A3B benchmark · When should you keep increasing concurrency?](docs/qwen4-sweep.md)**
+>
+> Throughput barely changed from one to two concurrent requests. At four, it reached 323 and 352 tok/s in two sweeps, but P95 time to first content exceeded 300 ms in both. See the 120-request study and rerun it on your server.
+
 ## Quick start
 
-From this checkout, compare two offline fixtures without a GPU, server or API key.
+Compare two synthetic runs offline with Python 3.10+. No GPU, server or API key required.
 
 ```sh
+git clone https://github.com/maxcat1208/InferenceLab.git
+cd InferenceLab
 python -m inferencelab benchmark --demo a --out run-a
 python -m inferencelab benchmark --demo b --baseline run-a/summary.json --lang en --out run-b
 ```
@@ -48,7 +54,7 @@ python -m inferencelab benchmark --url http://127.0.0.1:8000/v1 --model YOUR_MOD
 
 Each run writes an offline report, a reusable `summary.json` baseline and a `requests.csv` for the [browser analyzer](experiments/benchmark-analyzer/README.md). CSV includes successful requests only. The report retains failure counts.
 
-**Does flat throughput persist?** Repeat with `--reverse` in the same environment, writing to a new directory. The report sorts levels by concurrency, flags the first gain below 10% and highlights any recovery. Check both orders before deciding whether to probe a higher load.
+**Does flat throughput persist?** Repeat with `--reverse` in the same environment, writing to a new directory. The report sorts levels by concurrency, flags the first gain below 10% and highlights any recovery. [See the two sweep commands and how to interpret them](docs/qwen4-sweep.md#repeat-the-workload).
 
 ### Reproduce a scheduling issue
 
