@@ -1,4 +1,8 @@
-[![InferenceLab · 打开在线实验室](assets/cover-zh.svg)](https://maxcat1208.github.io/InferenceLab/#routing/zh)
+# InferenceLab
+
+**同一款模型，升级后吞吐更高，用户为什么反而等得更久？**
+
+用一条命令测流式推理服务，把两个版本的吞吐、首字延迟和失败数放在一起看。也可以用八个离线实验复现推理调度和缓存问题。Python 3.10+，运行时无需第三方包。
 
 <p align="center">
   <a href="https://github.com/maxcat1208/InferenceLab/actions/workflows/tests.yml"><img alt="主分支自动测试" src="https://github.com/maxcat1208/InferenceLab/actions/workflows/tests.yml/badge.svg?branch=main&amp;event=push"></a>
@@ -15,25 +19,42 @@
   <a href="README.md">English</a>
 </p>
 
-**InferenceLab** 收录八个交互式大模型推理实验。调整排队时间，观察路由选择何时反转，或比较两种调度策略如何分配前 16 轮。所有实验都能在浏览器本地运行，无需 GPU、模型权重或密钥。
-
 ## 快速开始
 
-**[试试缓存路由](https://maxcat1208.github.io/InferenceLab/#routing/zh)** · 节点 A 能复用 90% 的输入，但要排队 120 毫秒。节点 B 没有缓存，却能马上开始。把 A 的等待时间调到 **70 毫秒**，两边都会在 **80 毫秒** 时完成预填充。
-
-**离线体验** · 打开 [lab.html](lab.html) 文件页，点击右上角的 **Download raw file** 下载文件，用浏览器打开就能体验全部八个实验。
-
-**从源码复现** · 直接克隆默认分支。完整测试需要 Python 3.10+ 和 Node.js 20+，无需安装第三方依赖。
+在项目根目录运行。合成样例完全离线，无需显卡、模型或密钥。
 
 ```sh
-git clone https://github.com/maxcat1208/InferenceLab.git
-cd InferenceLab
-python -B check_all.py --all
+python -m inferencelab benchmark --demo a --out run-a
+python -m inferencelab benchmark --demo b --baseline run-a/summary.json --out run-b
 ```
 
-只有 Python 时可以运行 `python -B check_all.py`。在仓库根目录运行 `python -B experiments/cache-routing/routing.py` 即可复现缓存路由示例。
+打开 **`run-b/report.html`**，点击图上的并发 32。合成示例 B 在这个档位吞吐最高，首字 P95 却超过 500 毫秒的预算。按这个预算，建议先复测并发 16。
+
+| 并发 | B 吞吐 tok/s | B 首字 P95 | 相比 A 的吞吐 | 相比 A 的首字 P95 |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 312.97 | 203 ms | +18.8% | +88.0% |
+| 16 | 774.46 | 268 ms | +12.9% | +54.9% |
+| 32 | 837.95 | 558 ms | +11.6% | +20.5% |
+
+**[压测使用指南](docs/benchmark.zh-CN.md)** · [客户端实现](inferencelab/stream.py) · [统计与判定](inferencelab/metrics.py) · [测试](test_benchmark.py)
+
+### 接入自己的服务
+
+下面的命令会实际发送 1 次预热和 60 次计量请求。只在获准压测的环境使用，替换模型标识并确认费用。服务需支持流式 Chat Completions 及 usage。
+
+```sh
+python -m inferencelab benchmark --url http://127.0.0.1:8000/v1 --model YOUR_MODEL --concurrency 1,2,4 --requests 20 --out before
+```
+
+每次运行生成离线报告、可用于版本对比的 `summary.json` 和供[浏览器分析器](experiments/benchmark-analyzer/README.zh-CN.md)导入的 `requests.csv`。CSV 只含成功请求，完整失败统计保留在报告中。
+
+### 复现一个调度问题
+
+[Qwen4 双草稿调度](#qwen4-双草稿调度)中，两次看似公平的交替会让两个就绪队列在 16 轮里始终得不到服务。运行 `python compare.py` 对照修正前后的合成轨迹，或[在线查看](https://maxcat1208.github.io/InferenceLab/#scheduler/zh)。
 
 ## 选一个实验
+
+[![InferenceLab · 打开在线实验室](assets/cover-zh.svg)](https://maxcat1208.github.io/InferenceLab/#routing/zh)
 
 点击图表进入实验，点击“说明”查看假设和源码。预设均使用合成数据，适合比较不同策略，无法用来预测硬件性能。
 
@@ -147,17 +168,18 @@ python -B -m unittest -v
 
 | 路径 | 用途 |
 | --- | --- |
+| [inferencelab/](inferencelab/) | 流式压测客户端、对照统计和独立报告模板。 |
 | [experiments/](experiments/) | 七个实验各有独立目录，包含中英文说明、源码、测试和必要的样例数据。 |
 | [demo.py](demo.py) · [compare.py](compare.py) | 第八个实验在根目录，包含双草稿调度器和对照脚本。 |
 | [web/](web/) | 共用界面、实验交互逻辑和 JavaScript 测试。 |
 | [build_lab.py](build_lab.py) | 将模板、样式和脚本合成为 [lab.html](lab.html) 和 [docs/index.html](docs/index.html)。 |
 | [check_all.py](check_all.py) | 核对生成文件是否与源码一致，再运行测试。 |
 
-完整源码都在 `main`。[在线实验室](https://maxcat1208.github.io/InferenceLab/) 当前仍从[展示分支](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments/docs)发布。
+[在线实验室](https://maxcat1208.github.io/InferenceLab/) 当前仍从[展示分支](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments/docs)发布。
 
 ## 路线图
 
-以下是供讨论的后续方向，欢迎提出建议。
+- [ ] 支持混合长度请求、可选缓存预热和多轮复测。
 
 - [ ] 模拟连续请求引起的队列变化，比较不同路由策略。
 - [ ] 支持导出合成实验参数，在离线版里重放同一场景。

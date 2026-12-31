@@ -23,7 +23,7 @@ def main():
         count = tests.countTestCases()
         if not count:
             raise SystemExit(f"No tests discovered in {directory.name}")
-        print(f"{'scheduler' if name == '.' else name}: {count}", flush=True)
+        print(f"{'scheduler + benchmark CLI' if name == '.' else name}: {count}", flush=True)
         suite.addTests(tests)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="__LANG__"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>InferenceLab · Benchmark</title>
+<style>
+:root{--ink:#142940;--mid:#50637a;--line:#dbe3e9;--sea:#007768;--orange:#c55b17;--soft:#e3f6ee;--blue:#2459ab}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f3f6f8;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1160px,92vw);margin:auto}header{background:#10273a;color:white}nav,.row,.heading,.brand,.actions,.legend{display:flex;align-items:center;gap:14px}nav,.row,.heading{justify-content:space-between}
+nav{height:62px}.brand{font-size:20px;font-weight:700;letter-spacing:-.7px;gap:8px}.mark{color:#64ead2;width:30px}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:1px solid #607485;border-radius:7px;padding:5px 13px}button:hover{background:#28465e}button:focus-visible,.hit:focus-visible{outline:3px solid #52b9ff;outline-offset:1px}
+.heading{padding:25px 0 20px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,32px);letter-spacing:-1px;line-height:1.28}h2{font-size:17px}h3{font-size:14px}small,.sub,.desc,.note{color:var(--mid);font-size:13px}
+.sub{margin-top:6px}.mode,.tag{display:inline-block;font-size:12px;font-weight:650;border-radius:6px;letter-spacing:.2px;padding:4px 9px;color:#834717;background:#ffedd1}.mode{border:1px solid #efcf9c;padding:6px 13px}
+.card,.stats{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 7px #20394704}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}.metric{padding:17px 22px;border-left:1px solid var(--line)}
+.metric:first-child{background:#123947;color:white;border:0}.metric:first-child .desc{color:#bcdedc}.metric:first-child b{color:#7cf1d0}
+.metric b{font-size:32px;letter-spacing:-1px;line-height:1.5;margin-right:6px}.metric .num{white-space:nowrap}
+.split{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(290px,1fr);gap:16px;margin:16px 0}.card{padding:19px 22px;min-width:0}
+.legend{font-size:12px;gap:16px}.legend span:before{content:"";display:inline-block;width:14px;border-top:3px solid currentColor;vertical-align:middle;margin-right:6px}
+.green{color:var(--sea)}.orange{color:var(--orange)}.plot{display:block;width:100%;margin-top:10px;overflow:visible}.hit{cursor:pointer}
+figcaption{text-align:center;color:var(--mid);font-size:12px}.tag.ok{background:var(--soft);color:var(--sea)}.tag.cool{color:var(--blue);background:#e9f0fc}
+.list{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:14px 0 0;color:var(--mid)}.list b{text-align:right;color:var(--ink)}
+.insight{background:#f1f6fa;border-left:3px solid #659cb1;font-size:13px;padding:10px 12px;border-radius:0 6px 6px 0;margin-top:13px}
+.tablebox{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap}
+th,td{border-bottom:1px solid #e5ebef;padding:10px 8px}th{background:#f4f7f9;color:var(--mid);font-size:12px}td:first-child,th:first-child{text-align:left}
+td small{font-size:11px;display:block}td button{font-weight:700;min-width:43px;padding:3px 7px;border-color:#ccdae1;background:white}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#edf9f6}td button:hover,.sel button{background:var(--sea);color:white;border-color:var(--sea)}
+details{margin-top:16px}summary{cursor:pointer;font-weight:650}details p,.note{margin-top:9px;line-height:1.75}footer{margin:20px 0 36px;font-size:12px;color:var(--mid);text-align:center}
+@media(max-width:880px){.split{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.metric{border-bottom:1px solid var(--line);padding:13px 16px}.metric b{font-size:27px}.card{padding:16px}.legend{gap:8px}.row{flex-wrap:wrap}}
+@media(max-width:540px){.metric{padding:11px}.metric b{font-size:23px}.desc,.sub,.legend{font-size:11px}.heading{gap:10px;padding:18px 0 14px}.brand{font-size:17px}.actions{gap:6px}button{font-size:12px;padding:5px 9px}.mode{padding:3px 8px}.row{gap:7px}.split{gap:12px;margin:12px 0}.card{padding:13px}h2{font-size:15px}}
+@media print{body{background:white;print-color-adjust:exact}main,nav{width:100%}header,.actions{display:none}.card,.stats{break-inside:avoid;box-shadow:none}.tablebox{overflow:visible}td,th{padding:4px;font-size:10px}.split{grid-template-columns:1.8fr 1fr}.metric{padding:10px}.stats{grid-template-columns:repeat(4,1fr)}.metric b{font-size:21px}}
+</style></head><body>
+<header><nav><div class="brand"><svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4"><path d="M3 25V15 M11 25V6 M19 25V11 M27 25V2"/></svg>InferenceLab</div>
+<div class="actions"><button id="lang"></button><button id="print"></button></div></nav></header>
+<main id="app"></main>
+<script id="metrics" type="application/json">__RESULTS__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.querySelector("#metrics").textContent);
+const rows=data.levels, byId=id=>document.getElementById(id);
+let zh=document.documentElement.lang==="zh";
+const t=(a,b)=>zh?a:b;
+const fmt=(n,d=1)=>n==null?"—":n.toLocaleString("en-US",{maximumFractionDigits:d});
+const delta=n=>n==null?"—":(n>0?"+":"")+fmt(n)+"%";
+const change=(r,k)=>{
+  const n=r.change?.[k];
+  if(n==null)return "";
+  return '<small class="'+((k==="p95"?n:-n)>=5?"orange":"green")+'">'+delta(n)+'</small>';
+};
+let active=rows.findIndex(r=>data.band.includes(r.c));
+if(active<0) active=0;
+const peak=rows.reduce((a,b)=>b.tps>a.tps?b:a);
+const sum=key=>rows.reduce((n,r)=>n+r[key],0);
+const range=data.band.length>1?data.band[0]+"–"+data.band.at(-1):data.band[0]??"—";
+const compared=rows.some(r=>r.change);
+function status(r){
+  if(r.errors && r.count>r.ok)return [t("有失败","Errors"),""];
+  if(r.peak<r.c)return [t("未满载","Below target"),""];
+  if(r.p95>data.budget)return [t("超时延预算","Over budget"),""];
+  if(data.band.includes(r.c))return [t("建议档位","Suggested"),"ok"];
+  return [t("达标","In budget"),"cool"];
+}
+function pill(r){const [s,c]=status(r);return '<span class="tag '+c+'">'+s+'</span>'}
+function chart(){
+  const W=Math.max(275,Math.floor(byId("plot").clientWidth)),H=W<450?214:246;
+  const L=47,R=W-50,T=22,B=H-33,span=R-L,n=rows.length;
+  const X=i=>L+span*(n===1?.5:i/(n-1));
+  const nice=max=>{const step=10**Math.floor(Math.log10(Math.max(max,1)))/2;return Math.ceil(Math.max(max,1)/step)*step};
+  const cap=nice(peak.tps),delay=nice(Math.max(...rows.map(r=>r.p95||0)));
+  const Y=(v,m)=>B-(B-T)*v/m;
+  const text=(x,y,val,color="#576c7d",anchor="middle")=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'" font-size="11">'+val+'</text>';
+  let s="";
+  const teal="#007768",amber="#c55b17";
+  for(let j=0;j<=4;j++){
+    const y=Y(j,4);
+    s+='<path d="M'+L+' '+y+'H'+R+'" stroke="#e2eaee" />'+text(L-8,y+4,fmt(j*cap/4,1),teal,"end")+text(R+8,y+4,fmt(j*delay/4,1),amber,"start");
+  }
+  const pts=rows.map((r,i)=>X(i)+","+Y(r.tps,cap)).join(" ");
+  s+='<polygon points="'+X(0)+','+B+' '+pts+' '+X(n-1)+','+B+'" fill="url(#area)"/>';
+  if(data.budget<=delay){const y=Y(data.budget,delay);s+='<path d="M'+L+' '+y+'H'+R+'" stroke="#cc772e" stroke-dasharray="4 4" opacity=".7"/>';}
+  s+='<path id="guide" d="M0 '+T+'V'+B+'" stroke="#5a788a" stroke-dasharray="3 3"/>';
+  for (const [k,m,color] of [["tps",cap,teal],["p95",delay,amber]]){
+    let path="",move=true;
+    rows.forEach((r,i)=>{if(r[k]==null){move=true;return}path+=(move?"M":"L")+X(i)+" "+Y(r[k],m);move=false});
+    s+='<path d="'+path+'" stroke="'+color+'" stroke-linejoin="round" fill="none" stroke-width="2.7"/>';
+    rows.forEach((r,i)=>{if(r[k]!=null)s+='<circle cx="'+X(i)+'" cy="'+Y(r[k],m)+'" r="4" fill="white" stroke="'+color+'" stroke-width="2.4"/>'});
+  }
+  const hit=Math.min(74,span/Math.max(1,n-1));
+  rows.forEach((r,i)=>{
+    if (i%Math.max(1,Math.ceil(28/hit))===0 || i===n-1 && hit>28) s+=text(X(i),B+20,r.c);
+    s+='<rect class="hit" x="'+(X(i)-hit/2)+'" y="8" width="'+hit+'" height="'+(B+16)+'" fill="transparent" tabindex="0" role="button" aria-label="'+t("并发 ","Concurrency ")+r.c+'" data-row="'+i+'"/>';
+  });
+  byId("plot").innerHTML='<svg class="plot" viewBox="0 0 '+W+' '+H+'"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#20ae95" stop-opacity=".22"/><stop offset="1" stop-color="#20ae95" stop-opacity=".02"/></linearGradient></defs>'+s+'</svg>';
+  byId("guide").setAttribute("transform","translate("+X(active)+" 0)");
+  byId("plot").querySelectorAll(".hit").forEach((el,i)=>{
+    const pick=()=>select(i);
+    el.onclick=pick;el.onmouseenter=pick;el.onfocus=pick;
+    el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+  });
+  chart.x=X;
+}
+function select(i){
+  active=i;
+  const r=rows[i],prev=rows[i-1];
+  byId("guide").setAttribute("transform","translate("+chart.x(i)+" 0)");
+  document.querySelectorAll("tbody tr").forEach((tr,j)=>tr.classList.toggle("sel",i===j));
+  let note=t("最低测试档，作为起点。","First measured level.");
+  if(prev){
+    note=t("相比并发 "+prev.c+"，吞吐 ","vs. level "+prev.c+" · throughput ")+delta(prev.tps?(r.tps/prev.tps-1)*100:null)
+      +t("，首字 P95 "," · P95 ")+delta(prev.p95&&r.p95!=null?(r.p95/prev.p95-1)*100:null);
+  }
+  if(r.errors && r.count>r.ok)note+="<br>"+Object.entries(r.errors).map(([k,v])=>k+" × "+v).join(" · ");
+  if(r.change)note+="<br>"+t("与基线相比，失败数变化 ","Failure count vs baseline ")+(r.change.failed>0?"+":"")+r.change.failed;
+  const list=[[t("实测峰值并发","Peak in flight"),r.peak],[t("总输出吞吐","Throughput"),fmt(r.tps,2)+" tok/s"],
+        [t("首字 P50 / P95","TTFT P50 / P95"),fmt(r.p50)+" / "+fmt(r.p95)+" ms"],
+        [t("端到端 P95","End-to-end P95"),fmt(r.latency)+" ms"],
+        [t("成功 / 触达上限","OK / length stops"),r.ok+" / "+r.limited]];
+  byId("detail").innerHTML='<div class="row"><h2>'+t("并发 ","Concurrency ")+r.c+'</h2>'+pill(r)+'</div><div class="list">'+list.map(([k,v])=>'<span>'+k+'</span><b>'+v+'</b>').join("")+'</div><div class="insight">'+note+'</div>';
+}
+function render(){
+ document.documentElement.lang=zh?"zh":"en";
+ byId("lang").textContent=t("English","中文");
+ byId("print").textContent=t("打印 / PDF","Print / PDF");
+ const metric=(k,v,u,d)=>'<div class="metric"><div class="desc">'+k+'</div><div class="num"><b>'+v+'</b>'+u+'</div><div class="desc">'+d+'</div></div>';
+ const metrics=metric(t("建议并发","Suggested load"),range,"",t("首字 P95 ≤ ","TTFT P95 ≤ ")+fmt(data.budget)+" ms")
+  +metric(t("最高总吞吐","Peak throughput"),fmt(peak.tps),"tok/s",t("并发 ","At concurrency ")+peak.c)
+  +metric(t("吞吐增幅首次低于 10%","First gain below 10%"),data.knee??"—","",data.knee?t("可能接近饱和","Possible plateau"):t("未观察到","No signal"))
+  +metric(t("请求成功率","Success rate"),fmt(sum("ok")/sum("count")*100,2),"%",t("失败 ","Failures ")+(sum("count")-sum("ok"))+t(" · 触达上限 "," · Length stops ")+sum("limited"));
+ const heads=[t("目标并发","Target"),t("成功 / 总数","OK / total"),t("吞吐 tok/s","Total tok/s"),"P50 ms","P95 ms","P99 ms",t("单请求 tok/s","Per req. tok/s"),t("状态","Status")];
+ if(compared)heads.push(t("对比基线","vs baseline"));
+ const table=rows.map((r,i)=>{
+   const d=r.change, label=!d?"—":d.regression?t("复核","Review"):d.tps==null||d.p95==null?t("不可比","N/A"):t("通过","Pass");
+   return '<tr data-index="'+i+'"><td><button>'+r.c+'</button></td><td>'+r.ok+' / '+r.count+'</td><td><b>'+fmt(r.tps,2)+'</b>'+change(r,"tps")+'</td><td>'+fmt(r.p50)+'</td><td>'+fmt(r.p95)+change(r,"p95")+'</td><td>'+fmt(r.p99)+'</td><td>'+fmt(r.rate,2)+'</td><td>'+pill(r)+'</td>'+(compared?'<td class="'+(d?.regression?"orange":"")+'">'+label+'</td>':'')+'</tr>';
+ }).join("");
+ const h=t("推理性能报告","Inference benchmark");
+ document.title="InferenceLab · "+h;
+ byId("app").innerHTML='<div class="heading"><div><h1>'+h+'</h1><div class="sub">'+data.generated+'　·　'+rows.length+t(" 档并发"," levels")+'　·　'+sum("count")+t(" 次请求"," requests")+'　·　'+t("预热 ","Warmup ")+data.workload.warmup+'</div></div><span class="mode">'+(data.synthetic?t("合成示例 ","Synthetic ")+data.demo.toUpperCase()+t(" · 无实机测量"," · No live calls"):t("客户端实测 · 流式","Live · Streaming"))+'</span></div>'
+  +'<section class="stats">'+metrics+'</section><div class="split"><section class="card"><div class="row"><h2>'+t("吞吐与首字延迟","Throughput and latency")+'</h2><div class="legend"><span class="green">'+t("吞吐","Output")+' tok/s</span><span class="orange">'+t("首字","TTFT")+' P95 ms</span></div></div><div id="plot"></div><figcaption>'+t("目标并发 · 选择数据点查看分档结果","Target concurrency · Select a point for details")+(rows.some(r=>r.p95>=data.budget)?t(" · 虚线为时延预算"," · Dashed line indicates budget"):"")+'</figcaption></section><aside class="card" id="detail"></aside></div>'
+  +'<section class="card"><div class="row"><h2>'+t("各档表现","Results by concurrency")+'</h2><span class="desc">'+t("首字耗时分位数 · 毫秒","Time to first content · ms")+'</span></div><div class="tablebox"><table><thead><tr>'+heads.map(s=>'<th>'+s+'</th>').join("")+'</tr></thead><tbody>'+table+'</tbody></table></div>'
+  + (compared?'<p class="note">'+t("百分比相对基线。吞吐下降或首字 P95 上升至少 5%，或失败数增加，标记为复核。","Deltas vs baseline. Review a throughput drop or P95 rise of at least 5%, or any increase in failures.")+'</p>':'')
+  + (rows.some(r=>r.ok<100)?'<p class="note">'+t("部分档位少于 100 个成功样本，P99 等于该档最大值。建议扩大样本复测。","Some levels have fewer than 100 successes. P99 equals the maximum there. Retest with more samples.")+'</p>':'')
+  + (sum("limited")?'<p class="note">'+t("有请求达到输出上限。计入成功的正文可能不完整，请复核输出预算。","A length limit was reached. Some successful outputs may be truncated. Review the token budget.")+'</p>':'')+'</section>'
+  +'<details class="card" open><summary>'+t("计算口径与限制","Method and limitations")+'</summary><p class="desc">'+t("建议档位须达到目标并发、全部成功且首字 P95 达标。围绕合格档最高吞吐，取连续达到其 90% 的已测档位。相邻两个满载无失败档吞吐增幅首次低于 10% 时提示可能饱和。两项均为经验判断。","Suggested levels reach the target with no failures, satisfy the P95 budget and form a contiguous band around the best qualifying level at ≥90% of its throughput. A gain below 10% between adjacent fully reached, error-free levels suggests a possible plateau. Both are heuristics.")+'</p><p class="desc">'+t("首字指第一个非空白正文片段。吞吐用成功请求的输出词元数除以包含失败的整档墙钟时间。单请求一栏为含首字等待的输出速率中位数。服务报告的输出词元可能包含思考。仅检查协议和正文非空，未评估回答质量。","TTFT ends at the first non-blank content chunk. Total throughput uses successful output tokens over the full window including failures. Per-request rate is the median including initial wait. Usage may include reasoning. Success checks protocol and visible output, not answer quality.")+'</p></details>'
+  +'<footer>InferenceLab　/　'+t("离线报告 · 仅含汇总统计","Offline report · Aggregate metrics only")+'</footer>';
+ document.querySelectorAll("tbody tr").forEach((el,i)=>el.onclick=()=>select(i));
+ chart();select(active);
+}
+byId("lang").onclick=()=>{zh=!zh;render()};
+byId("print").onclick=()=>window.print();
+window.addEventListener("resize",chart);
+render();
+</script></body></html>

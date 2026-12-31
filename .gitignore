@@ -2,3 +2,9 @@ __pycache__/
 *.py[cod]
 *.bundle
 .env*
+/*.egg-info/
+/build/
+/dist/
+/inferencelab-20*/
+/run-a/
+/run-b/

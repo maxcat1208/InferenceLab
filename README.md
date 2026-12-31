@@ -1,4 +1,8 @@
-[![InferenceLab · Launch the interactive lab](assets/cover.svg)](https://maxcat1208.github.io/InferenceLab/#routing/en)
+# InferenceLab
+
+**Your model serves more tokens per second. Why do users wait longer?**
+
+Benchmark streaming chat endpoints, compare two versions and share a self-contained report. Explore scheduling and caching with eight offline experiments. Python 3.10+ with no runtime dependencies.
 
 <p align="center">
   <a href="https://github.com/maxcat1208/InferenceLab/actions/workflows/tests.yml"><img alt="Tests on main" src="https://github.com/maxcat1208/InferenceLab/actions/workflows/tests.yml/badge.svg?branch=main&amp;event=push"></a>
@@ -15,25 +19,42 @@
   <a href="README.zh-CN.md">中文说明</a>
 </p>
 
-**InferenceLab** is a collection of eight interactive LLM inference experiments. Change the queue length to see where routing flips, or compare how two schedulers divide the first 16 turns. Everything runs locally in your browser, without a GPU, model weights or an API key.
-
 ## Quick start
 
-**[Try cache routing](https://maxcat1208.github.io/InferenceLab/#routing/en)** · Node A can reuse 90% of the prompt but has a 120 ms queue. Node B has an empty cache and can start now. Reduce A’s wait to **70 ms** and both finish prefill in **80 ms**.
-
-**Run offline** · Download [lab.html](lab.html) with GitHub’s **Download raw file** button and open it in a browser. The file contains all eight experiments.
-
-**Reproduce from source** · Clone the default branch and run the checks with Python 3.10+ and Node.js 20+. Both use only their standard libraries.
+From this checkout, compare two offline fixtures without a GPU, server or API key.
 
 ```sh
-git clone https://github.com/maxcat1208/InferenceLab.git
-cd InferenceLab
-python -B check_all.py --all
+python -m inferencelab benchmark --demo a --out run-a
+python -m inferencelab benchmark --demo b --baseline run-a/summary.json --lang en --out run-b
 ```
 
-For Python only, run `python -B check_all.py`. To reproduce the routing example from the repository root, run `python -B experiments/cache-routing/routing.py`.
+Open **`run-b/report.html`** and select 32. This level leads on throughput, but exceeds a 500 ms P95 budget. At that budget the synthetic example suggests retesting 16.
+
+| Load | B output tok/s | B first content P95 | Throughput vs A | P95 vs A |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 312.97 | 203 ms | +18.8% | +88.0% |
+| 16 | 774.46 | 268 ms | +12.9% | +54.9% |
+| 32 | 837.95 | 558 ms | +11.6% | +20.5% |
+
+**[Benchmark guide](docs/benchmark.md)** · [Client](inferencelab/stream.py) · [Metrics](inferencelab/metrics.py) · [Tests](test_benchmark.py)
+
+### Measure a live endpoint
+
+This sends one warmup and 60 measured requests. Use an authorized test server, replace the served model ID and check costs first. The endpoint must support streaming Chat Completions with usage.
+
+```sh
+python -m inferencelab benchmark --url http://127.0.0.1:8000/v1 --model YOUR_MODEL --concurrency 1,2,4 --requests 20 --lang en --out before
+```
+
+Each run writes an offline report, a reusable `summary.json` baseline and a `requests.csv` for the [browser analyzer](experiments/benchmark-analyzer/README.md). CSV includes successful requests only. The report retains failure counts.
+
+### Reproduce a scheduling issue
+
+In [Qwen4 dual-draft scheduling](#qwen4-dual-draft-scheduling), two alternating decisions can leave two ready queues with zero turns out of 16. Run `python compare.py` to compare synthetic traces or [view the simulation](https://maxcat1208.github.io/InferenceLab/#scheduler/en).
 
 ## Pick an experiment
+
+[![InferenceLab · Launch the interactive lab](assets/cover.svg)](https://maxcat1208.github.io/InferenceLab/#routing/en)
 
 Open a chart to try it, or follow **Guide** to inspect the assumptions and source. The presets use synthetic data. They illustrate trade-offs and cannot predict hardware performance.
 
@@ -137,17 +158,18 @@ Try `python compare.py --chunks 3`. A shorter observation window changes the cou
 
 | Path | Purpose |
 | --- | --- |
+| [inferencelab/](inferencelab/) | Streaming benchmark client, comparisons and offline report template. |
 | [experiments/](experiments/) | Seven experiments with bilingual guides, code, tests and sample data where needed. |
 | [demo.py](demo.py) · [compare.py](compare.py) | The eighth experiment, a standalone dual-draft scheduler and its control. |
 | [web/](web/) | Shared UI, experiment controls and JavaScript tests. |
 | [build_lab.py](build_lab.py) | Combines the template, styles and scripts into [lab.html](lab.html) and [docs/index.html](docs/index.html). |
 | [check_all.py](check_all.py) | Checks generated files and runs the test suites. |
 
-All source is on `main`. The [live site](https://maxcat1208.github.io/InferenceLab/) currently publishes from [the showcase branch](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments/docs).
+The [live site](https://maxcat1208.github.io/InferenceLab/) currently publishes from [the showcase branch](https://github.com/maxcat1208/InferenceLab/tree/showcase/inference-experiments/docs).
 
 ## Roadmap
 
-Ideas for future experiments, open for discussion.
+- [ ] Compare mixed prompt lengths, cache conditions and repeated runs.
 
 - [ ] Compare routing policies as queue lengths change over a sequence of requests.
 - [ ] Let readers export a synthetic preset and replay it in the offline lab.
