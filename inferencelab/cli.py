@@ -28,6 +28,7 @@ def parser():
     cmd.add_argument("--model", help="Served model ID (required with --url).")
     cmd.add_argument("--api-key-env", metavar="NAME", help="Read a bearer key from this environment variable.")
     cmd.add_argument("--concurrency", type=levels, help="Ascending sweep, e.g. 1,4,8. Default 1 for live.")
+    cmd.add_argument("--reverse", action="store_true", help="Measure highest concurrency first.")
     cmd.add_argument("--requests", type=int, help="Requests at each level. Live default max(20, highest level).")
     cmd.add_argument("--warmup", type=int, help="Unmeasured calls before the live sweep (default 1).")
     cmd.add_argument("--max-tokens", type=int, help="Output budget (default 128).")
@@ -74,6 +75,7 @@ def execute(app, args):
         app.error("Require requests >= peak level, <= 20,000 total, 1–65,536 tokens and 0–100 warmups.")
     now = datetime.now(timezone.utc)
     report = dict(schema=1, generated=now.strftime("%Y-%m-%d %H:%M UTC"), synthetic=not live,
+                  order="descending" if args.reverse else "ascending",
                   demo=args.demo, budget=args.p95_ms, levels=[],
                   workload=dict(profile="desk-v1" if live else "fixture-v1", requests=count,
                                 warmup=warmup, max_tokens=limit if live else 65,
@@ -111,17 +113,20 @@ def execute(app, args):
                 app.error(f"Warmup failed ({warm.error}). Sweep cancelled. Use --warmup 0 for diagnostic runs.")
     groups = {}
     print("target  peak    OK / all    tok/s   P95 ms   errors")
-    for c in sweep:
+    for c in (reversed(sweep) if args.reverse else sweep):
         rows = measure(request, c, count) if live else demo(c, args.demo)
         groups[c] = rows
         s = summarize(c, rows)
         report["levels"].append(s)
         print(f"{c:6} {s['peak']:5} {s['ok']:5} / {count:<4} {s['tps']:7.2f} "
               f"{str(s['p95']) if s['p95'] is not None else '-':>8}   {s['errors'] or '-'}", flush=True)
+    report["levels"].sort(key=lambda row: row["c"])
     report.update(diagnose(report["levels"], args.p95_ms))
     if baseline is not None:
         compare(report, baseline)
     print("Suggested levels:", report["band"] or "none", "| First gain below 10%:", report["knee"] or "none")
+    if report["rebound"]:
+        print("Gain returned to at least 10% at level", report["rebound"])
     if any(s.get("change", {}).get("regression") for s in report["levels"]):
         print("Review: potential regression vs baseline.")
     folder.mkdir(parents=True, exist_ok=False)

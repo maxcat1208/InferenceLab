@@ -67,9 +67,18 @@ def diagnose(rows, target):
         while hi + 1 < len(rows) and valid[hi+1] and rows[hi+1]["tps"] >= threshold:
             hi += 1
         band = [r["c"] for r in rows[lo:hi+1]]
-    knee = next((b["c"] for a, b in zip(rows, rows[1:])
-                 if complete(a) and complete(b) and b["tps"] < a["tps"] * 1.1), None)
-    return {"band": band, "knee": knee}
+    # One low-gain step is not evidence that a server has run out of capacity.
+    knee = rebound = None
+    for a, b in zip(rows, rows[1:]):
+        if not (complete(a) and complete(b)):
+            continue
+        if b["tps"] * 10 < a["tps"] * 11:
+            if knee is None:
+                knee = b["c"]
+        elif knee is not None:
+            rebound = b["c"]
+            break
+    return {"band": band, "knee": knee, "rebound": rebound}
 
 
 def validate_baseline(current, prior, sweep):

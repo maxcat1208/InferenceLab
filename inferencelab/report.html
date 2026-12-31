@@ -56,7 +56,7 @@ const compared=rows.some(r=>r.change);
 function status(r){
   if(r.errors && r.count>r.ok)return [t("有失败","Errors"),""];
   if(r.peak<r.c)return [t("未满载","Below target"),""];
-  if(r.p95>data.budget)return [t("超时延预算","Over budget"),""];
+  if(r.p95>data.budget)return [t("超出预算","Over budget"),""];
   if(data.band.includes(r.c))return [t("建议档位","Suggested"),"ok"];
   return [t("达标","In budget"),"cool"];
 }
@@ -64,7 +64,7 @@ function pill(r){const [s,c]=status(r);return '<span class="tag '+c+'">'+s+'</sp
 function chart(){
   const W=Math.max(275,Math.floor(byId("plot").clientWidth)),H=W<450?214:246;
   const L=47,R=W-50,T=22,B=H-33,span=R-L,n=rows.length;
-  const X=i=>L+span*(n===1?.5:i/(n-1));
+  const X=i=>L+span*(n===1 ? .5 : i/(n-1));
   const nice=max=>{const step=10**Math.floor(Math.log10(Math.max(max,1)))/2;return Math.ceil(Math.max(max,1)/step)*step};
   const cap=nice(peak.tps),delay=nice(Math.max(...rows.map(r=>r.p95||0)));
   const Y=(v,m)=>B-(B-T)*v/m;
@@ -124,7 +124,7 @@ function render(){
  const metric=(k,v,u,d)=>'<div class="metric"><div class="desc">'+k+'</div><div class="num"><b>'+v+'</b>'+u+'</div><div class="desc">'+d+'</div></div>';
  const metrics=metric(t("建议并发","Suggested load"),range,"",t("首字 P95 ≤ ","TTFT P95 ≤ ")+fmt(data.budget)+" ms")
   +metric(t("最高总吞吐","Peak throughput"),fmt(peak.tps),"tok/s",t("并发 ","At concurrency ")+peak.c)
-  +metric(t("吞吐增幅首次低于 10%","First gain below 10%"),data.knee??"—","",data.knee?t("可能接近饱和","Possible plateau"):t("未观察到","No signal"))
+  +metric(t("吞吐增幅首次低于 10%","First gain below 10%"),data.knee??"—","",data.rebound?t("并发 "+data.rebound+" 时增幅回到 10% 以上","Gain ≥10% again at "+data.rebound):data.knee?t("仍需复测","Retest needed"):t("未观察到","No signal"))
   +metric(t("请求成功率","Success rate"),fmt(sum("ok")/sum("count")*100,2),"%",t("失败 ","Failures ")+(sum("count")-sum("ok"))+t(" · 触达上限 "," · Length stops ")+sum("limited"));
  const heads=[t("目标并发","Target"),t("成功 / 总数","OK / total"),t("吞吐 tok/s","Total tok/s"),"P50 ms","P95 ms","P99 ms",t("单请求 tok/s","Per req. tok/s"),t("状态","Status")];
  if(compared)heads.push(t("对比基线","vs baseline"));
@@ -134,13 +134,14 @@ function render(){
  }).join("");
  const h=t("推理性能报告","Inference benchmark");
  document.title="InferenceLab · "+h;
- byId("app").innerHTML='<div class="heading"><div><h1>'+h+'</h1><div class="sub">'+data.generated+'　·　'+rows.length+t(" 档并发"," levels")+'　·　'+sum("count")+t(" 次请求"," requests")+'　·　'+t("预热 ","Warmup ")+data.workload.warmup+'</div></div><span class="mode">'+(data.synthetic?t("合成示例 ","Synthetic ")+data.demo.toUpperCase()+t(" · 无实机测量"," · No live calls"):t("客户端实测 · 流式","Live · Streaming"))+'</span></div>'
-  +'<section class="stats">'+metrics+'</section><div class="split"><section class="card"><div class="row"><h2>'+t("吞吐与首字延迟","Throughput and latency")+'</h2><div class="legend"><span class="green">'+t("吞吐","Output")+' tok/s</span><span class="orange">'+t("首字","TTFT")+' P95 ms</span></div></div><div id="plot"></div><figcaption>'+t("目标并发 · 选择数据点查看分档结果","Target concurrency · Select a point for details")+(rows.some(r=>r.p95>=data.budget)?t(" · 虚线为时延预算"," · Dashed line indicates budget"):"")+'</figcaption></section><aside class="card" id="detail"></aside></div>'
+ byId("app").innerHTML='<div class="heading"><div><h1>'+h+'</h1><div class="sub">'+data.generated+'　·　'+rows.length+t(" 档并发"," levels")+'　·　'+sum("count")+t(" 次请求"," requests")+'　·　'+t("预热 ","Warmup ")+data.workload.warmup+'　·　'+(data.order==="descending"?t("降序复测","Descending"):t("升序测量","Ascending"))+'</div></div><span class="mode">'+(data.synthetic?t("合成示例 ","Synthetic ")+data.demo.toUpperCase()+t(" · 无实机测量"," · No live calls"):t("客户端实测 · 流式","Live · Streaming"))+'</span></div>'
+  +'<section class="stats">'+metrics+'</section>'
+  +(data.rebound?'<div class="insight">'+t("并发 "+data.knee+" 时吞吐增长不足 10%，到并发 "+data.rebound+" 又恢复增长。请结合输出长度和首字延迟判断，不宜把前一档当作容量上限。","Growth dips below 10% at "+data.knee+" and recovers at "+data.rebound+". Compare token lengths and first-content latency before drawing capacity conclusions.")+'</div>':'')+' <div class="split"><section class="card"><div class="row"><h2>'+t("吞吐与首字延迟","Throughput and latency")+'</h2><div class="legend"><span class="green">'+t("吞吐","Output")+' tok/s</span><span class="orange">'+t("首字","TTFT")+' P95 ms</span></div></div><div id="plot"></div><figcaption>'+t("目标并发 · 选择数据点查看分档结果","Target concurrency · Select a point for details")+(rows.some(r=>r.p95>=data.budget)?t(" · 虚线为时延预算"," · Dashed line indicates budget"):"")+'</figcaption></section><aside class="card" id="detail"></aside></div>'
   +'<section class="card"><div class="row"><h2>'+t("各档表现","Results by concurrency")+'</h2><span class="desc">'+t("首字耗时分位数 · 毫秒","Time to first content · ms")+'</span></div><div class="tablebox"><table><thead><tr>'+heads.map(s=>'<th>'+s+'</th>').join("")+'</tr></thead><tbody>'+table+'</tbody></table></div>'
-  + (compared?'<p class="note">'+t("百分比相对基线。吞吐下降或首字 P95 上升至少 5%，或失败数增加，标记为复核。","Deltas vs baseline. Review a throughput drop or P95 rise of at least 5%, or any increase in failures.")+'</p>':'')
+  + (compared?'<p class="note">'+t("百分比相对基线。吞吐下降或首字 P95 上升至少 5%，或失败数增加，标记为复核。两次的词元长度组合、触达上限次数或成功情况不匹配时跳过速度比较。","Deltas vs baseline. Review a throughput drop or P95 rise of at least 5%, or any increase in failures. We skip speed deltas for unmatched token lengths, length stops or failed runs.")+'</p>':'')
   + (rows.some(r=>r.ok<100)?'<p class="note">'+t("部分档位少于 100 个成功样本，P99 等于该档最大值。建议扩大样本复测。","Some levels have fewer than 100 successes. P99 equals the maximum there. Retest with more samples.")+'</p>':'')
   + (sum("limited")?'<p class="note">'+t("有请求达到输出上限。计入成功的正文可能不完整，请复核输出预算。","A length limit was reached. Some successful outputs may be truncated. Review the token budget.")+'</p>':'')+'</section>'
-  +'<details class="card" open><summary>'+t("计算口径与限制","Method and limitations")+'</summary><p class="desc">'+t("建议档位须达到目标并发、全部成功且首字 P95 达标。围绕合格档最高吞吐，取连续达到其 90% 的已测档位。相邻两个满载无失败档吞吐增幅首次低于 10% 时提示可能饱和。两项均为经验判断。","Suggested levels reach the target with no failures, satisfy the P95 budget and form a contiguous band around the best qualifying level at ≥90% of its throughput. A gain below 10% between adjacent fully reached, error-free levels suggests a possible plateau. Both are heuristics.")+'</p><p class="desc">'+t("首字指第一个非空白正文片段。吞吐用成功请求的输出词元数除以包含失败的整档墙钟时间。单请求一栏为含首字等待的输出速率中位数。服务报告的输出词元可能包含思考。仅检查协议和正文非空，未评估回答质量。","TTFT ends at the first non-blank content chunk. Total throughput uses successful output tokens over the full window including failures. Per-request rate is the median including initial wait. Usage may include reasoning. Success checks protocol and visible output, not answer quality.")+'</p></details>'
+  +'<details class="card" open><summary>'+t("计算口径与限制","Method and limitations")+'</summary><p class="desc">'+t("建议档位须达到目标并发、全部成功且首字 P95 达标。围绕合格档最高吞吐，取连续达到其 90% 的已测档位。按并发从低到高，标记相邻满载无失败档增幅首次低于 10% 和再次达到 10% 的位置。低增幅不代表已经饱和。","Suggested levels reach the target with no failures, satisfy the P95 budget and form a contiguous band around the best qualifying level at ≥90% of its throughput. A single gain below 10% does not establish saturation. We also flag a later gain of at least 10% between adjacent fully reached, error-free levels.")+'</p><p class="desc">'+t("首字指第一个非空白正文片段。吞吐用成功请求的输出词元数除以包含失败的整档墙钟时间。单请求一栏为含首字等待的输出速率中位数。服务报告的输出词元可能包含思考。仅检查协议和正文非空，未评估回答质量。","TTFT ends at the first non-blank content chunk. Total throughput uses successful output tokens over the full window including failures. Per-request rate is the median including initial wait. Usage may include reasoning. Success checks protocol and visible output, not answer quality.")+'</p></details>'
   +'<footer>InferenceLab　/　'+t("离线报告 · 仅含汇总统计","Offline report · Aggregate metrics only")+'</footer>';
  document.querySelectorAll("tbody tr").forEach((el,i)=>el.onclick=()=>select(i));
  chart();select(active);

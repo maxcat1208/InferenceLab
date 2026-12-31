@@ -48,6 +48,8 @@ python -m inferencelab benchmark --url http://127.0.0.1:8000/v1 --model YOUR_MOD
 
 Each run writes an offline report, a reusable `summary.json` baseline and a `requests.csv` for the [browser analyzer](experiments/benchmark-analyzer/README.md). CSV includes successful requests only. The report retains failure counts.
 
+**Does flat throughput persist?** Repeat with `--reverse` in the same environment, writing to a new directory. The report sorts levels by concurrency, flags the first gain below 10% and highlights any recovery. Check both orders before deciding whether to probe a higher load.
+
 ### Reproduce a scheduling issue
 
 In [Qwen4 dual-draft scheduling](#qwen4-dual-draft-scheduling), two alternating decisions can leave two ready queues with zero turns out of 16. Run `python compare.py` to compare synthetic traces or [view the simulation](https://maxcat1208.github.io/InferenceLab/#scheduler/en).

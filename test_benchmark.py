@@ -134,6 +134,13 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn("fetch(", page)
         self.assertFalse(self.http.observed)
 
+    def test_reverse_measures_high_first_but_reports_in_order(self):
+        self.invoke("--demo", "b", "--concurrency", "1,4", "--reverse")
+        summary = json.loads((self.out / "summary.json").read_bytes())
+        self.assertEqual(summary["order"], "descending")
+        self.assertTrue((self.out / "requests.csv").read_text().splitlines()[1].startswith("4,"))
+        self.assertEqual([r["c"] for r in summary["levels"]], [1, 4])
+
 
 class MetricsTests(unittest.TestCase):
     def test_legacy_fixtures(self):
@@ -195,3 +202,11 @@ class MetricsTests(unittest.TestCase):
         s = summarize(1, demo(1, "a"))
         self.assertFalse(diagnose([s], 1)["band"])
         self.assertIsNone(diagnose([s], 200)["knee"])
+
+    def test_gain_can_recover(self):
+        rows = [dict(c=c, peak=c, tps=t, ok=20, count=20, p95=100)
+                for c, t in [(1, 100), (2, 100), (4, 110)]]
+        self.assertEqual(diagnose(rows, 500)["rebound"], 4)
+        rows[2]["ok"] -= 1
+        self.assertIsNone(diagnose(rows, 500)["rebound"])
+        self.assertEqual(diagnose(rows, 500)["knee"], 2)

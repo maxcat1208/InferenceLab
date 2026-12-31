@@ -48,6 +48,8 @@ python -m inferencelab benchmark --url http://127.0.0.1:8000/v1 --model YOUR_MOD
 
 每次运行生成离线报告、可用于版本对比的 `summary.json` 和供[浏览器分析器](experiments/benchmark-analyzer/README.zh-CN.md)导入的 `requests.csv`。CSV 只含成功请求，完整失败统计保留在报告中。
 
+**低增长会持续吗？** 在同一环境用 `--reverse` 从高到低复测，输出到另一个目录。报告按并发从小到大排列，标出首次增长不足 10% 的档位和后续恢复增长的档位。先看两种顺序是否一致，再判断是否需要测试更高并发。
+
 ### 复现一个调度问题
 
 [Qwen4 双草稿调度](#qwen4-双草稿调度)中，两次看似公平的交替会让两个就绪队列在 16 轮里始终得不到服务。运行 `python compare.py` 对照修正前后的合成轨迹，或[在线查看](https://maxcat1208.github.io/InferenceLab/#scheduler/zh)。
